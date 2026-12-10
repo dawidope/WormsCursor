@@ -4,6 +4,17 @@ Notable changes to WormsCursor. Roughly follows
 [Keep a Changelog](https://keepachangelog.com/); version numbers match the git tags and
 GitHub releases. The release workflow pulls the matching section into each release's notes.
 
+## 0.9.0 - 2026-12-10
+
+### Changed
+- **WormsCursor now runs on .NET 10 LTS.** Microsoft ended support for .NET 8, so the app (and
+  the runtime bundled with it) moved to the current long-term-support release. Nothing changes
+  in behaviour - the cursors look and animate exactly as before.
+- **Smaller install.** The bundled runtime is lighter: the app folder drops from about 162 MB
+  to about 118 MB on disk.
+- **This one update download is larger than usual**, because the bundled runtime changed.
+  Later updates return to the usual small deltas.
+
 ## 0.8.2 - 2026-06-30
 
 ### Fixed
