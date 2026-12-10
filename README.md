@@ -199,7 +199,7 @@ cursor logic.
 
 ## Build & run
 
-Requires the **.NET 8 SDK** (Windows). Open `WormsCursor.sln` in Visual Studio 2022+
+Requires the **.NET 10 SDK** (Windows). Open `WormsCursor.sln` in Visual Studio 2022+
 and run, or from a terminal:
 
 ```powershell
@@ -230,7 +230,7 @@ dotnet publish src/WormsCursor.App -c Release -r win-x64 --self-contained true -
 
 > Note: WinForms doesn't support trimming/NativeAOT, so a self-contained build is
 > several tens of MB. A framework-dependent build is tiny but needs the
-> *.NET 8 Desktop Runtime* installed.
+> *.NET 10 Desktop Runtime* installed.
 
 ## Releases
 

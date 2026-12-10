@@ -37,7 +37,7 @@ The reusable heart. Hostable from a tray app, console, or tests.
 - `SettingsStore.cs` — tolerant JSON load/atomic save in
   `%LocalAppData%\WormsCursor\settings.json` (survives app-folder updates).
 
-### `WormsCursor.App` — the tray app (WinForms, `net8.0-windows`, AssemblyName `WormsCursor`)
+### `WormsCursor.App` — the tray app (WinForms, `net10.0-windows`, AssemblyName `WormsCursor`)
 - `Program.cs` — entry point. `VelopackApp.Build().Run()` **first** (handles install/update
   hooks), then a single-instance guard, then the tray context.
 - `TrayApplicationContext.cs` — owns the tray icon, the `CursorEngine`, autostart + update
@@ -62,7 +62,7 @@ dotnet build WormsCursor.sln -c Release      # build everything
 dotnet run --project src/WormsCursor.App     # run the tray app (dev)
 ```
 
-.NET 8 SDK, pinned by `global.json`. The app is `net8.0-windows`, PerMonitorV2 DPI.
+.NET 10 SDK, pinned by `global.json`. The app is `net10.0-windows`, PerMonitorV2 DPI.
 
 ## Releasing
 
