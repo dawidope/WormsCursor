@@ -7,6 +7,8 @@ direction** — like the aiming arrow in *Worms 3D*. Move the mouse right and th
 points right; sweep it down and it smoothly slews to point down. The link/hand cursor
 rotates the same way.
 
+**Website: [wormscursor.elph.dev](https://wormscursor.elph.dev)**, with a live demo of every cursor.
+
 It runs in the background from the system tray, with no main window.
 
 <p align="center">
