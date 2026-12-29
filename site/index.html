@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WormsCursor: a mouse cursor that points where you move it</title>
+<meta name="description" content="A tiny Windows tray app that makes the mouse cursor point where you move it. Free and open source. This page works the same way, so you can try it before you download.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dawidope.github.io/WormsCursor/">
+<meta property="og:title" content="WormsCursor: a mouse cursor that points where you move it">
+<meta property="og:description" content="A tiny Windows tray app. The arrow turns to follow your movement, the busy ring swings behind it, and a crab drops in when Claude Code is waiting. Free and open source.">
+<meta property="og:image" content="https://dawidope.github.io/WormsCursor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3FA39B">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" href="assets/fonts/ubuntu-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+<script>
+// Marks the page before first paint, so the live scene does not flash its static version.
+// Without JS, or with reduced motion, the class is never set and the scene stays a still picture.
+(function () {
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still && window.requestAnimationFrame && document.elementFromPoint) {
+    document.documentElement.className += " wc";
+  }
+})();
+</script>
+
+<style>
+@font-face {
+  font-family: "Ubuntu Sans";
+  src: url(assets/fonts/ubuntu-sans-latin.woff2) format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* ---------- base ---------- */
+:root {
+  --sky: #3FA39B;
+  --plus: #55B3AB;
+  --hill: #2E8B6B;
+  --hill2: #1F6A5A;
+  --sun: #F4B63F;
+  --coral: #EF6F6C;
+  --paper: #FFF8EA;
+  --skin: #F7C59F;
+  --crab: #D97757;
+  --ink: #141414;
+  --sans: "Ubuntu Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-x: hidden;
+}
+h1, h2, h3, p, ul { margin: 0; }
+img { max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.09em; }
+a:focus-visible, .button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+footer a:focus-visible { outline-color: var(--sun); }
+code { font-family: var(--mono); font-size: 0.92em; }
+
+/* ---------- first screen: the title, then the drawn desktop over the sea ---------- */
+.hero { position: relative; background: var(--sky); }
+.intro {
+  position: relative;
+  z-index: 2;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.1rem 1.25rem 0.9rem;
+}
+.intro h1 {
+  font-size: clamp(2.5rem, 13.2vw, 4.25rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.intro .lede { margin-top: 0.6rem; font-size: 1.0625rem; line-height: 1.4; font-weight: 500; max-width: 27em; }
+.intro .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.2rem;
+  margin-top: 0.85rem;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.55rem 1.25rem;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  text-decoration: none;
+  box-shadow: 5px 6px 0 var(--ink);
+}
+.button:hover { background: #FFC95C; }
+.button:active { transform: translate(2px, 2px); box-shadow: 3px 4px 0 var(--ink); }
+.intro .more a, .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+.intro .more { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.intro .note { margin-top: 0.55rem; font-size: 0.9375rem; font-weight: 500; }
+.only-touch, .try { display: none; }
+.wc-ready p.try { display: block; }
+.wc-ready span.try { display: inline; }
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--sky);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The frame is the part of the scene that is always fully visible. The sky and the sea spill out of it. */
+.frame {
+  position: relative;
+  width: min(100%, max(17rem, (100svh - 17.5rem) * 3 / 4));
+  aspect-ratio: 3 / 4;
+  margin: 0 auto;
+}
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--mono);
+}
+.scene text { white-space: pre; }
+.cursor-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+  display: none;
+}
+.wc-ready .cursor-layer { display: block; }
+.cursor-layer svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  will-change: transform;
+}
+.rebuild {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.9rem;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 0.9375rem var(--sans);
+}
+.rebuild:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.rebuild[hidden] { display: none; }
+
+/* Where things sit. Phone layout first: a 700 x 933 board, scaled up into the 1600 x 900 view box. */
+#root { transform: translate(800px, 450px) scale(2.2857) translate(-350px, -466.5px); }
+.it { transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--s, 1)); }
+#back { --x: -420px; --y: 560px; --s: 0.9; }
+#isleA { --x: 14px; --y: 790px; --s: 0.91; --water: 104; }
+#isleB { display: none; }
+#sea { --y: 885px; }
+#worm1 { --x: 470px; --y: 4px; }
+#worm2 { --x: 125px; --y: 4px; }
+#snailIcon { --x: 70px; --y: 80px; --s: 0.8; }
+#win1 { --x: 150px; --y: 20px; --maxw: 530; }
+#win2 { display: none; }
+#win3 { --x: 255px; --y: 352px; --s: 0.72; }
+#file { --x: 65px; --y: 262px; --s: 0.75; }
+#folder { --x: 80px; --y: 446px; --s: 0.8; --dodge-x: 10; --dodge-y: 40; }
+#staticCursor { --x: 178px; --y: 380px; --s: 2.4; }
+.wc #staticCursor { visibility: hidden; }
+.wc:not(.wc-ready) #win1 { visibility: hidden; }
+
+/* A phone cannot run the installer, so GitHub becomes the main button there. */
+@media (pointer: coarse) {
+  .intro .only-mouse, .wc-ready p.try.only-mouse { display: none; }
+  .only-touch { display: block; }
+  a.only-touch.button { display: inline-flex; }
+}
+@media (pointer: fine) {
+  /* The real cursor hides only over the scene, and only once a mouse has moved there. */
+  .wc-mouse .stage, .wc-mouse .stage * { cursor: none; }
+}
+
+/* ---------- wide screens: the title sits in the sky of the scene ---------- */
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  .hero {
+    --sh: max(100svh, 560px);
+    --fw: min(100vw, var(--sh) * 16 / 9);
+    height: var(--sh);
+  }
+  .stage { position: absolute; inset: 0; }
+  .frame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--fw);
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+  #root { transform: none; }
+  #back { --x: 0px; --y: 500px; --s: 1; }
+  #isleA { --x: 24px; --y: 668px; --s: 1; --water: 150; }
+  #isleB { display: inline; --x: 1250px; --y: 756px; }
+  #sea { --y: 812px; }
+  #worm1 { --x: 165px; --s: 1.1; }
+  #worm2 { --x: 525px; --s: 1.1; }
+  #snailIcon { --x: 745px; --y: 95px; --s: 0.9; }
+  #win1 { --x: 830px; --y: 36px; --maxw: 470; }
+  #win2 { display: inline; --x: 1245px; --y: 425px; --s: 0.55; }
+  #win3 { --x: 720px; --y: 400px; --s: 0.85; }
+  #file { --x: 1470px; --y: 110px; --s: 1; }
+  #folder { --x: 1410px; --y: 655px; --s: 1; --dodge-x: -120; --dodge-y: 0; }
+  #staticCursor { --x: 1485px; --y: 280px; --s: 2.5; }
+
+  .intro {
+    position: absolute;
+    left: calc((100% - var(--fw)) / 2 + var(--fw) * 0.04);
+    top: calc((var(--sh) - var(--fw) * 9 / 16) / 2 + var(--fw) * 0.032);
+    width: calc(var(--fw) * 0.4);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(14px, var(--fw) / 88, 21px);
+  }
+  .intro h1 { font-size: calc(var(--fw) * 0.06); }
+  .intro .lede { font-size: 1.25em; max-width: 23em; }
+  .intro .actions { margin-top: 1em; }
+  .intro .button { font-size: 1.05em; }
+  .intro .more a, .intro .note { font-size: 0.95em; }
+  .intro .note { max-width: 21em; }
+}
+@media (pointer: fine) and (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  .wc-mouse .intro, .wc-mouse .intro * { cursor: none; }
+}
+
+/* ---------- the rest of the page ---------- */
+main { padding: 0 1.25rem; }
+.section { max-width: 44rem; margin: 0 auto; padding: 3.25rem 0 0.5rem; }
+.section h2 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin-bottom: 1.5rem;
+}
+.feature { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0 1.1rem; margin-bottom: 2rem; }
+.feature svg { width: 3.5rem; height: 3.5rem; display: block; }
+.feature h3 { font-size: 1.1875rem; line-height: 1.3; margin-bottom: 0.3rem; }
+.feature p + p { margin-top: 0.6rem; }
+.sheet {
+  margin: 0.25rem 0 2.25rem;
+  padding: 0.75rem;
+  background: #2A2A2C;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 6px 7px 0 var(--ink);
+}
+.sheet img { display: block; width: 100%; }
+.facts { padding: 0; list-style: none; }
+.facts li { position: relative; padding-left: 1.6rem; margin-bottom: 0.9rem; }
+.facts li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.52em;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: var(--sun);
+}
+.get { padding-bottom: 3.5rem; }
+.get .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; margin-top: 0.25rem; }
+.get .note { margin-top: 0.9rem; font-size: 0.9375rem; }
+
+footer {
+  background: var(--hill2);
+  color: var(--paper);
+  border-top: 4px solid var(--ink);
+  padding: 1.5rem 1.25rem 2rem;
+}
+.foot { max-width: 44rem; margin: 0 auto; }
+.foot ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 0; list-style: none; }
+.foot li a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+.foot p { margin-top: 0.6rem; font-size: 0.9375rem; }
+
+@media (max-width: 420px) {
+  .feature { grid-template-columns: 3rem 1fr; gap: 0 0.9rem; }
+  .feature svg { width: 3rem; height: 3rem; }
+}
+/* worms:css:start */
+.wc-worm{stroke:#141414;stroke-linejoin:round;stroke-linecap:round}
+.wc-b{fill:#F6B79B;stroke:none}
+.wc-o{fill:none;stroke-width:5.5}
+.wc-belly{fill:#FCD9C2;stroke:none}
+.wc-f{fill:none;stroke-width:3}
+.wc-eye{fill:#fff;stroke-width:3.4}
+.wc-eyeo{fill:none;stroke-width:3.4}
+.wc-pupil{fill:#141414;stroke:none}
+.wc-lid{fill:#F6B79B;stroke-width:3.4}
+.wc-brow{fill:none;stroke-width:6.5}
+.wc-in{fill:#141414;stroke:none}
+.wc-teeth{fill:#fff;stroke-width:3}
+.wc-drop{fill:#fff;stroke-width:3}
+/* worms:css:end */
+</style>
+</head>
+
+<body>
+<header class="hero" id="hero">
+  <div class="intro">
+    <h1>WormsCursor</h1>
+    <p class="lede">A tiny Windows tray app that makes the mouse cursor point where you move it. Free and open source.</p>
+    <div class="actions">
+      <a class="button only-mouse" href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Setup.exe">Download for Windows</a>
+      <a class="button only-touch" href="https://github.com/dawidope/WormsCursor">View on GitHub</a>
+      <p class="more only-mouse">
+        <a href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Portable.zip">Portable zip</a>
+        <a href="https://github.com/dawidope/WormsCursor">Source on GitHub</a>
+      </p>
+    </div>
+    <p class="note only-touch">It is a Windows app, so download it on your PC.<span class="try"> The cursor below is live: drag it, or tap the ground.</span></p>
+    <p class="note try only-mouse">This page works the same way. Move your mouse around, and click the ground.</p>
+  </div>
+  <div class="stage" id="stage">
+    <div class="frame" id="frame">
+      <svg class="scene" id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img"
+           aria-label="A drawn desktop floating over the sea: a snail app, a notepad, a folder named prod and a terminal. Two worms stand on a grassy island below. The cursor here behaves like WormsCursor.">
+        <defs>
+          <path id="shapeA" d="M14 26C6 10 22 0 40 0C100 -4 180 6 270 2C330 0 420 -4 480 0C560 6 640 -4 700 0C722 2 734 14 726 30C716 54 740 80 732 120C726 150 710 170 714 300H30C34 170 12 150 8 116C4 84 24 56 14 26Z"/>
+          <path id="shapeB" d="M12 24C4 8 20 0 38 0C110 -4 220 4 302 0C322 2 334 14 326 30C318 52 336 76 330 110C326 140 316 170 318 300H24C28 170 10 140 8 108C4 78 20 50 12 24Z"/>
+          <clipPath id="clipA"><use href="#shapeA"/></clipPath>
+          <clipPath id="clipB"><use href="#shapeB"/></clipPath>
+          <mask id="holesA" maskUnits="userSpaceOnUse" x="-80" y="-120" width="900" height="460">
+            <rect x="-80" y="-120" width="900" height="460" fill="#fff"/>
+            <g id="holesListA"><circle cx="345" cy="4" r="52"/></g>
+          </mask>
+          <mask id="holesB" maskUnits="userSpaceOnUse" x="-80" y="-120" width="500" height="460">
+            <rect x="-80" y="-120" width="500" height="460" fill="#fff"/>
+            <g id="holesListB"></g>
+          </mask>
+          <path id="cloud" d="M-90 30a34 34 0 0 1 6-67a52 52 0 0 1 98-14a40 40 0 0 1 66 27a28 28 0 0 1 4 54z"/>
+          <clipPath id="clip1"><rect id="w1Clip" width="380" height="330" rx="14"/></clipPath>
+          <clipPath id="clip2"><rect width="620" height="300" rx="14"/></clipPath>
+          <clipPath id="clip3"><rect width="600" height="384" rx="14"/></clipPath>
+        </defs>
+
+        <g id="root">
+          <!-- sky and far hills: flat and quiet, so the cursor, the worms and the windows stand out -->
+          <rect x="-2400" y="-2400" width="6400" height="5400" fill="#3FA39B"/>
+          <g fill="#55B0A6">
+            <use href="#cloud" transform="translate(640 470) scale(0.8)"/>
+            <use href="#cloud" transform="translate(1380 330) scale(0.9)"/>
+            <use href="#cloud" transform="translate(-300 120)"/>
+            <use href="#cloud" transform="translate(1900 150) scale(1.2)"/>
+          </g>
+          <g id="back" class="it">
+            <path fill="#55B0A6" d="M-2400 900V170H0C180 70 400 60 600 150C780 228 960 130 1150 96C1330 66 1480 110 1600 160H4000V900Z"/>
+            <path fill="#34938B" d="M-2400 900V236H0C170 176 350 186 540 240C720 290 890 216 1080 204C1280 192 1440 236 1600 214H4000V900Z"/>
+          </g>
+
+          <!-- the ground: click or tap it and it loses a round bite. Holes are circles in a mask, rims are drawn on top. -->
+          <g id="isleB" class="it isle">
+            <g mask="url(#holesB)" data-z="ground">
+              <use href="#shapeB" fill="#A0623E"/>
+              <g clip-path="url(#clipB)">
+                <path fill="#84492B" d="M70 110q24-16 50-2q14 14-2 26q-28 10-48-2q-10-10 0-22zM210 170q20-12 40 0q8 10-4 18q-22 6-36-4q-6-8 0-14zM250 90q14-8 28 0q6 8-4 13q-14 4-24-2q-4-6 0-11z"/>
+                <path fill="#8FCB5E" stroke="#141414" stroke-width="5" stroke-linejoin="round" d="M-30 -70V30q43 31 86 0q37 29 74 0q43 36 86 0q30.5 23 61 0q41.5 23 83 0q25.5 23 51 0V-70Z"/>
+              </g>
+              <use href="#shapeB" fill="none" stroke="#141414" stroke-width="9" stroke-linejoin="round"/>
+              <path fill="#8FCB5E" stroke="#141414" stroke-width="5" stroke-linejoin="round" d="M60 4q-2-20-14-28q14 2 20 16q2-18 12-26q-2 16 4 38z"/>
+            </g>
+            <g clip-path="url(#clipB)" mask="url(#holesB)" pointer-events="none">
+              <g id="rimsB" fill="none"></g>
+            </g>
+          </g>
+          <g id="isleA" class="it isle">
+            <g mask="url(#holesA)" data-z="ground">
+              <use href="#shapeA" fill="#A0623E"/>
+              <g clip-path="url(#clipA)">
+                <path fill="#84492B" d="M150 120q30-22 62-4q22 16 4 34q-34 16-62 0q-16-12-4-30zM560 100q24-16 50-2q14 14-2 26q-28 10-48-2q-10-10 0-22zM300 190q20-12 40 0q8 10-4 18q-22 6-36-4q-6-8 0-14zM440 150q34-18 70 0q18 16-6 30q-36 12-64-2q-14-14 0-28zM660 200q18-10 36 0q8 9-4 15q-18 5-32-2q-6-7 0-13zM70 210q18-10 36 0q8 9-4 15q-18 5-32-2q-6-7 0-13z"/>
+                <path fill="#8FCB5E" stroke="#141414" stroke-width="5" stroke-linejoin="round" d="M-30 -70V30q22 36 44 0q28.5 21 57 0q39 28 78 0q29.5 33 59 0q39.5 28 79 0q37.5 30 75 0q41 21 82 0q30.5 32 61 0q38 17 76 0q37.5 26 75 0q43 34 86 0q25 27 50 0V-70Z"/>
+              </g>
+              <use href="#shapeA" fill="none" stroke="#141414" stroke-width="9" stroke-linejoin="round"/>
+              <path fill="#8FCB5E" stroke="#141414" stroke-width="5" stroke-linejoin="round" d="M262 4q-2-20-14-28q14 2 20 16q2-18 12-26q-2 16 4 38zM636 4q-2-18-12-24q12 0 18 12q4-14 12-20q-2 14 2 32z"/>
+            </g>
+            <g clip-path="url(#clipA)" mask="url(#holesA)" pointer-events="none">
+              <g id="rimsA" fill="none"><circle cx="345" cy="4" r="52" stroke="#84492B" stroke-width="24"/><circle cx="345" cy="4" r="52" stroke="#141414" stroke-width="12"/></g>
+            </g>
+            <!-- the two worms; their pupils follow the cursor -->
+            <!-- worms:start -->
+            <g id="worm1" class="it"><g id="worm1Fall">
+              <g id="cwaniak" class="wc-worm cwaniak">
+                <g transform="translate(-95 -180)">
+                <clipPath id="cwaniak-c"><path d="M96 16C130 16 150 40 148 68C147 88 138 98 134 110C131 120 144 132 144 152C144 170 128 180 106 180C86 180 68 182 52 178C36 174 22 162 22 144C22 132 37 131 40 142C42 152 52 155 60 151C68 147 70 136 68 124C66 110 52 102 47 84C40 48 62 16 96 16Z"/></clipPath>
+                <clipPath id="cwaniak-e1"><ellipse cx="96" cy="62" rx="16" ry="19"/></clipPath>
+                <clipPath id="cwaniak-e2"><ellipse cx="125" cy="60" rx="14" ry="18"/></clipPath>
+                <path class="wc-b" d="M96 16C130 16 150 40 148 68C147 88 138 98 134 110C131 120 144 132 144 152C144 170 128 180 106 180C86 180 68 182 52 178C36 174 22 162 22 144C22 132 37 131 40 142C42 152 52 155 60 151C68 147 70 136 68 124C66 110 52 102 47 84C40 48 62 16 96 16Z"/>
+                <ellipse class="wc-belly" clip-path="url(#cwaniak-c)" cx="130" cy="152" rx="30" ry="36"/>
+                <path class="wc-f" d="M62 150q8-3 10-12M76 166q8-6 9-16"/>
+                <path class="wc-o" d="M96 16C130 16 150 40 148 68C147 88 138 98 134 110C131 120 144 132 144 152C144 170 128 180 106 180C86 180 68 182 52 178C36 174 22 162 22 144C22 132 37 131 40 142C42 152 52 155 60 151C68 147 70 136 68 124C66 110 52 102 47 84C40 48 62 16 96 16Z"/>
+                <ellipse class="wc-eye" cx="96" cy="62" rx="16" ry="19"/>
+                <ellipse class="wc-eye" cx="125" cy="60" rx="14" ry="18"/>
+                <g clip-path="url(#cwaniak-e1)"><circle class="wc-pupil pupil" cx="101" cy="67" r="6.5"/><path class="wc-lid" d="M70 36H116V60L70 62Z"/></g>
+                <g clip-path="url(#cwaniak-e2)"><circle class="wc-pupil pupil" cx="129" cy="64" r="6"/><path class="wc-lid" d="M106 36H144V55L106 53Z"/></g>
+                <ellipse class="wc-eyeo" cx="96" cy="62" rx="16" ry="19"/>
+                <ellipse class="wc-eyeo" cx="125" cy="60" rx="14" ry="18"/>
+                <path class="wc-brow" d="M79 39L107 41M115 34Q126 26 137 33"/>
+                <path class="wc-teeth" d="M84 90Q108 101 133 85Q131 103 109 106Q90 106 84 90Z"/></g>
+              </g>
+            </g></g>
+            <g id="worm2" class="it"><g id="worm2Fall"><g id="wormHop">
+              <g id="strach" class="wc-worm strach">
+                <g transform="translate(-118 -240)">
+                <clipPath id="strach-c"><path d="M94 18C124 18 144 40 142 68C141 86 132 100 131 116C130 136 152 162 152 196C152 212 160 220 170 216C178 213 180 200 190 200C201 200 203 218 194 228C184 240 150 240 122 240C100 240 90 228 90 208C90 180 100 156 98 128C97 118 90 113 78 111C64 109 52 100 48 84C42 54 62 18 94 18Z"/></clipPath>
+                <clipPath id="strach-e1"><ellipse cx="74" cy="60" rx="14" ry="18"/></clipPath>
+                <clipPath id="strach-e2"><ellipse cx="103" cy="60" rx="16" ry="20"/></clipPath>
+                <path class="wc-b" d="M94 18C124 18 144 40 142 68C141 86 132 100 131 116C130 136 152 162 152 196C152 212 160 220 170 216C178 213 180 200 190 200C201 200 203 218 194 228C184 240 150 240 122 240C100 240 90 228 90 208C90 180 100 156 98 128C97 118 90 113 78 111C64 109 52 100 48 84C42 54 62 18 94 18Z"/>
+                <ellipse class="wc-belly" clip-path="url(#strach-c)" cx="94" cy="202" rx="26" ry="46"/>
+                <path class="wc-f" d="M151 192q-10 1-15 9M134 224q-8-3-9-11"/>
+                <path class="wc-o" d="M94 18C124 18 144 40 142 68C141 86 132 100 131 116C130 136 152 162 152 196C152 212 160 220 170 216C178 213 180 200 190 200C201 200 203 218 194 228C184 240 150 240 122 240C100 240 90 228 90 208C90 180 100 156 98 128C97 118 90 113 78 111C64 109 52 100 48 84C42 54 62 18 94 18Z"/>
+                <ellipse class="wc-eye" cx="74" cy="60" rx="14" ry="18"/>
+                <ellipse class="wc-eye" cx="103" cy="60" rx="16" ry="20"/>
+                <g clip-path="url(#strach-e1)"><circle class="wc-pupil pupil" cx="71" cy="58" r="4.5"/></g>
+                <g clip-path="url(#strach-e2)"><circle class="wc-pupil pupil" cx="99" cy="58" r="5"/></g>
+                <path class="wc-brow" transform="translate(2 1)" d="M60 38Q69 30 82 29M100 28Q113 29 123 38"/>
+                <path class="wc-teeth" d="M64 86Q86 80 108 88Q112 96 106 103Q86 99 68 101Q61 94 64 86Z"/>
+                <path class="wc-f" d="M65 93Q86 89 109 95M76 85V100M87 84V99M98 85V101"/>
+                <path class="wc-drop" d="M152 22q8 10 3 16q-6 4-9-2q-2-6 6-14zM163 50q5 6 2 10q-4 3-6-1q-1-4 4-9z"/></g>
+              </g>
+            </g></g></g>
+            <!-- worms:end -->
+            <g id="fx" pointer-events="none"></g>
+          </g>
+          <g id="sea" class="it">
+            <path fill="#1F6E7A" stroke="#BFE6DD" stroke-width="5" d="M-2400 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0q50 -13 100 0q50 13 100 0V3000H-2400Z"/>
+            <path fill="none" stroke="#2E8794" stroke-width="5" stroke-linecap="round" d="M-340 52q16 -10 32 0M-60 96q16 -10 32 0M150 46q16 -10 32 0M430 80q16 -10 32 0M700 44q16 -10 32 0M930 90q16 -10 32 0M1190 50q16 -10 32 0M1480 84q16 -10 32 0M1760 48q16 -10 32 0M2040 92q16 -10 32 0"/>
+          </g>
+
+          <!-- the snail icon: click it and it loads slowly, with the busy ring on the cursor -->
+          <g id="snailIcon" class="it" data-z="icon">
+            <rect x="-70" y="-66" width="140" height="210" fill="transparent"/>
+            <g id="iconBody">
+              <rect x="-49" y="-47" width="110" height="110" rx="24" fill="#141414"/>
+              <rect x="-55" y="-55" width="110" height="110" rx="24" fill="#EF6F6C" stroke="#141414" stroke-width="4"/>
+              <path transform="scale(0.72)" fill="none" stroke="#FFF8EA" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.0 0.0L4.8 1.7L4.7 3.9L3.6 6.2L1.5 8.1L-1.4 9.1L-5.0 9.0L-8.5 7.5L-11.5 4.6L-13.4 0.4L-13.8 -4.5L-12.3 -9.5L-8.9 -14.0L-3.9 -17.2L2.3 -18.6L9.0 -17.6L15.2 -14.2L20.1 -8.7L22.9 -1.4L23.0 6.7L20.2 14.7L14.6 21.5L6.7 26.2L-2.6 28.0L-12.4 26.4L-21.4 21.4L-28.3 13.3L-32.2 3.0L-32.4 -8.3L-28.5 -19.4L-20.9 -28.7L-10.2 -35.1L2.4 -37.5L15.3 -35.5L27.2 -28.9L36.3 -18.5L41.5 -5.2L41.8 9.3L37.1 23.5L27.6 35.5L14.2 43.7"/>
+            </g>
+            <rect x="-44" y="70" width="88" height="34" rx="8" fill="#141414"/>
+            <text y="95" font-size="22" font-weight="700" text-anchor="middle" fill="#FFF8EA">snail</text>
+            <g id="loadBar" transform="translate(-70 116)" display="none">
+              <rect width="140" height="20" rx="10" fill="#FFF8EA" stroke="#141414" stroke-width="4"/>
+              <rect id="loadFill" x="4" y="4" width="6" height="12" rx="6" fill="#EF6F6C"/>
+            </g>
+          </g>
+
+          <!-- notes: the text beam -->
+          <g id="win2" class="it">
+            <rect x="10" y="12" width="620" height="300" rx="14" fill="#141414"/>
+            <g clip-path="url(#clip2)">
+              <rect width="620" height="300" fill="#FFF8EA" data-z="notes"/>
+              <rect width="620" height="44" fill="#F4B63F"/>
+              <line x1="0" x2="620" y1="44" y2="44" stroke="#141414" stroke-width="4"/>
+              <g transform="translate(0 44)" pointer-events="none">
+                <path d="M0 84h620M0 146h620M0 208h620" stroke="#E6D9BF" stroke-width="3"/>
+                <text x="30" y="72" font-size="40" font-weight="700" fill="#141414">1. fix bug</text>
+                <text id="note2" x="30" y="134" font-size="40" font-weight="700" fill="#141414">2. nap</text>
+                <text id="note3" x="30" y="196" font-size="40" font-weight="700" fill="#141414"></text>
+                <rect id="noteCaret" x="32" y="100" width="5" height="42" fill="#EF6F6C" display="none"/>
+              </g>
+            </g>
+            <rect width="620" height="300" rx="14" fill="none" stroke="#141414" stroke-width="4"/>
+            <text x="18" y="30" font-size="20" font-weight="700" fill="#141414">notes</text>
+            <path d="M588 15l14 14M602 15l-14 14" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+          </g>
+
+          <!-- the snail app: help button, a snail to ask about, and an edge to drag -->
+          <g id="win1" class="it">
+            <g id="win1Pop">
+              <rect id="w1Shadow" x="10" y="12" width="380" height="330" rx="14" fill="#141414"/>
+              <g clip-path="url(#clip1)">
+                <rect width="1200" height="330" fill="#FFF8EA"/>
+                <rect width="1200" height="44" fill="#EF6F6C"/>
+                <line x1="0" x2="1200" y1="44" y2="44" stroke="#141414" stroke-width="4"/>
+                <g transform="translate(0 44)">
+                  <line x1="0" x2="1200" y1="241" y2="241" stroke="#141414" stroke-width="5"/>
+                  <rect y="243" width="1200" height="60" fill="#8CCB8E"/>
+                  <g id="snail" data-z="snail" transform="translate(190 178)" stroke="#141414" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+                    <g id="snailSquash">
+                      <path id="snFeelers" d="M62 -40L72 -96M92 -40L108 -90" fill="none" stroke-width="9"/>
+                      <path id="snBody" fill="#F7C59F" d="M-134 62C-120 40 -70 34 -20 34C20 34 40 20 48 -10C54 -44 100 -56 116 -26C130 2 112 62 70 62Z"/>
+                      <ellipse id="snShell" cx="-18" cy="-8" rx="58" ry="58" fill="#F4B63F"/>
+                      <path id="snSpiral" fill="none" transform="translate(-18 -8)"
+                            d="M4.0 0.0L4.8 1.7L4.7 3.9L3.6 6.2L1.5 8.1L-1.4 9.1L-5.0 9.0L-8.5 7.5L-11.5 4.6L-13.4 0.4L-13.8 -4.5L-12.3 -9.5L-8.9 -14.0L-3.9 -17.2L2.3 -18.6L9.0 -17.6L15.2 -14.2L20.1 -8.7L22.9 -1.4L23.0 6.7L20.2 14.7L14.6 21.5L6.7 26.2L-2.6 28.0L-12.4 26.4L-21.4 21.4L-28.3 13.3L-32.2 3.0L-32.4 -8.3L-28.5 -19.4L-20.9 -28.7L-10.2 -35.1L2.4 -37.5L15.3 -35.5L27.2 -28.9L36.3 -18.5L41.5 -5.2L41.8 9.3L37.1 23.5L27.6 35.5L14.2 43.7"/>
+                      <ellipse id="snEyeA" cx="72" cy="-102" rx="13" ry="13" fill="#FFF8EA"/>
+                      <ellipse id="snEyeB" cx="108" cy="-96" rx="13" ry="13" fill="#FFF8EA"/>
+                      <circle id="snPupilA" cx="73" cy="-102" r="7" fill="#141414" stroke="none"/>
+                      <circle id="snPupilB" cx="109" cy="-96" r="7" fill="#141414" stroke="none"/>
+                      <path id="snSmile" d="M80 -8q12 12 24 0" fill="none"/>
+                      <ellipse id="snGasp" cx="92" cy="-4" rx="8" ry="12" fill="#141414" stroke="none" display="none"/>
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <rect id="w1Frame" width="380" height="330" rx="14" fill="none" stroke="#141414" stroke-width="4"/>
+              <text x="18" y="30" font-size="20" font-weight="700" fill="#141414">snail</text>
+              <g id="w1Right" transform="translate(380 0)">
+                <g id="helpBtn" data-z="help">
+                  <rect x="-102" y="0" width="52" height="44" fill="transparent"/>
+                  <rect id="helpFace" x="-92" y="7" width="32" height="30" rx="6" fill="#FFF8EA" stroke="#141414" stroke-width="4"/>
+                  <text id="helpMark" x="-76" y="30" font-size="22" font-weight="700" text-anchor="middle" fill="#141414">?</text>
+                </g>
+                <g data-z="close">
+                  <rect x="-50" y="0" width="50" height="44" fill="transparent"/>
+                  <path d="M-32 15l14 14M-18 15l-14 14" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <rect id="w1Edge" data-z="edge" x="-12" y="46" width="28" height="284" fill="transparent"/>
+              </g>
+              <g id="bubble" transform="translate(128 92)" display="none">
+                <g id="bubblePop">
+                  <path d="M-96 -32h176a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14h-36l-10 26l-20-26h-110a14 14 0 0 1-14-14v-34a14 14 0 0 1 14-14z" fill="#FFF8EA" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+                  <text x="-8" y="9" font-size="28" font-weight="700" text-anchor="middle" fill="#141414">a snail.</text>
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- the terminal: when the agent is done and waits for you, the cursor grows a crab -->
+          <g id="win3" class="it">
+            <rect x="10" y="12" width="600" height="384" rx="14" fill="#141414"/>
+            <g clip-path="url(#clip3)">
+              <rect width="600" height="384" fill="#16181D" data-z="term"/>
+              <rect width="600" height="44" fill="#2A2D35"/>
+              <line x1="0" x2="600" y1="44" y2="44" stroke="#141414" stroke-width="4"/>
+              <g transform="translate(0 44)" pointer-events="none">
+                <rect x="16" y="22" width="568" height="46" rx="6" fill="#262932"/>
+                <text id="termPrompt" x="30" y="54" font-size="28" font-weight="700" fill="#E8E6E1">&gt; tidy up the cursor code</text>
+                <circle id="termDot" cx="40" cy="115" r="8" fill="#8CCB8E"/>
+                <path id="termStar" transform="translate(40 115)" d="M0 -12V12M-10.4 -6L10.4 6M-10.4 6L10.4 -6" stroke="#D97757" stroke-width="4.5" stroke-linecap="round" display="none"/>
+                <text id="termStatus" x="62" y="125" font-size="28" fill="#E8E6E1">Done. 14 files changed.</text>
+                <text id="termSub" x="62" y="170" font-size="28" font-weight="700" fill="#D97757">Your turn.</text>
+                <path id="termRules" d="M16 232h568M16 302h568" stroke="#D97757" stroke-width="3"/>
+                <text id="termInput" x="30" y="277" font-size="28" font-weight="700" fill="#E8E6E1">&gt; </text>
+                <rect id="termCaret" x="64" y="252" width="15" height="32" fill="#E8E6E1"/>
+              </g>
+            </g>
+            <rect width="600" height="384" rx="14" fill="none" stroke="#141414" stroke-width="4"/>
+            <text x="18" y="30" font-size="20" font-weight="700" fill="#E8E6E1">claude</text>
+            <path d="M568 15l14 14M582 15l-14 14" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+          </g>
+
+          <!-- prod does not take untested files -->
+          <g id="folder" class="it" data-z="folder">
+            <g id="folderMove">
+              <g id="folderBody" stroke="#141414" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M-78 -40a10 10 0 0 1 10-10h44l16 18h76a10 10 0 0 1 10 10v74a10 10 0 0 1-10 10h-136a10 10 0 0 1-10-10z" fill="#D9982B"/>
+                <path d="M-78 -14h156v66a10 10 0 0 1-10 10h-136a10 10 0 0 1-10-10z" fill="#F4B63F"/>
+                <g id="folderFace" display="none">
+                  <circle cx="-24" cy="16" r="11" fill="#FFF8EA" stroke-width="4"/>
+                  <circle cx="24" cy="16" r="11" fill="#FFF8EA" stroke-width="4"/>
+                  <circle id="folderPupilA" cx="-24" cy="16" r="5" fill="#141414" stroke="none"/>
+                  <circle id="folderPupilB" cx="24" cy="16" r="5" fill="#141414" stroke="none"/>
+                  <path id="folderAngry" d="M-38 -2l24 8M38 -2l-24 8M-14 44q14 -10 28 0" fill="none"/>
+                  <path id="folderCalm" d="M-10 40h20" fill="none"/>
+                </g>
+              </g>
+              <rect x="-38" y="74" width="76" height="34" rx="8" fill="#141414"/>
+              <text y="99" font-size="22" font-weight="700" text-anchor="middle" fill="#FFF8EA">prod</text>
+            </g>
+          </g>
+          <g id="file" class="it" data-z="file">
+            <g id="fileMove">
+              <rect x="-60" y="-64" width="120" height="180" fill="transparent"/>
+              <path d="M-44 -58h58l32 32v84h-90z" fill="#141414" transform="translate(7 8)"/>
+              <path d="M-44 -58h58l32 32v84h-90z" fill="#FFF8EA" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M14 -58v32h32" fill="#E6D9BF" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+              <text x="1" y="30" font-size="34" font-weight="700" text-anchor="middle" fill="#C9403D">JS</text>
+              <rect x="-85" y="70" width="170" height="34" rx="8" fill="#141414"/>
+              <text y="95" font-size="22" font-weight="700" text-anchor="middle" fill="#FFF8EA">untested.js</text>
+            </g>
+          </g>
+
+          <!-- the still cursor, shown when the scene does not move: the arrow with the crab on its tail -->
+          <g id="staticCursor" class="it">
+            <g transform="translate(12.8 41.4) scale(1.12) translate(-12 -12.5)">
+              <path d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="none" stroke="#242424" stroke-width="3.4" stroke-linejoin="round"/>
+              <path d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"/>
+            </g>
+            <polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" transform="rotate(-120)" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <button class="rebuild" id="rebuild" type="button" hidden>Rebuild the island</button>
+  </div>
+
+  <div class="cursor-layer" id="cursorLayer" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section class="section" aria-labelledby="what">
+    <h2 id="what">What it does</h2>
+
+    <div class="feature">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="7" width="56" height="56" rx="13" fill="#141414"/>
+        <rect x="2" y="2" width="56" height="56" rx="13" fill="#EF6F6C" stroke="#141414" stroke-width="3"/>
+        <polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" transform="translate(41 19) rotate(-45) scale(1.5)" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h3>Every cursor moves</h3>
+        <p>The arrow and the link hand turn to follow the direction of your mouse. The busy ring and the help question mark hang off the arrow's tail and swing like a pendulum. The text beam sways, the resize arrows stretch like taffy, and the unavailable sign wobbles like jelly.</p>
+        <p>All 14 standard Windows cursors are themed. They animate only while they are on screen, so an idle tray uses no CPU.</p>
+      </div>
+    </div>
+    <div class="sheet">
+      <img src="assets/cursors.png" width="1008" height="294" loading="lazy" decoding="async"
+           alt="The WormsCursor set: arrow, hand, busy, app-starting, help, crosshair, text, four resize arrows, move and unavailable.">
+    </div>
+
+    <div class="feature">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="7" width="56" height="56" rx="13" fill="#141414"/>
+        <rect x="2" y="2" width="56" height="56" rx="13" fill="#16181D" stroke="#141414" stroke-width="3"/>
+        <path transform="translate(10 8) scale(1.65)" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"/>
+      </svg>
+      <div>
+        <h3>A crab when Claude Code waits for you</h3>
+        <p>When Claude Code needs your permission, finishes its turn or stops on an error, a small logo charm drops onto the cursor and swings there. It clears when you send your next prompt or the session ends. If several sessions wait at once, it shows a +N.</p>
+        <p>Turn it on in Preferences, under Agent settings. It adds a hook to <code>~/.claude/settings.json</code>, makes a backup first and keeps your own hooks.</p>
+      </div>
+    </div>
+
+    <div class="feature">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="7" width="56" height="56" rx="13" fill="#141414"/>
+        <rect x="2" y="2" width="56" height="56" rx="13" fill="#F4B63F" stroke="#141414" stroke-width="3"/>
+        <path d="M13 21h34M13 39h34" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="37" cy="21" r="6" fill="#FFF8EA" stroke="#141414" stroke-width="3"/>
+        <circle cx="22" cy="39" r="6" fill="#FFF8EA" stroke="#141414" stroke-width="3"/>
+      </svg>
+      <div>
+        <h3>Your own look</h3>
+        <p>Preferences has sliders for size, outline thickness and corner radius, and pickers for the fill and outline colours. Hover a tile in the preview grid to try that cursor on the real pointer, or untick it to keep the Windows default.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="know">
+    <h2 id="know">Good to know before you install</h2>
+    <ul class="facts">
+      <li>It replaces the system cursor while it runs, so every app sees it. Your own cursors come back when you quit. If the app is ever killed and the cursor stays rotated, start it again and it clears.</li>
+      <li>The installer is not signed, so Windows may show a warning before it runs.</li>
+      <li>If your monitors use different display scales, the animated cursors can flicker on one of them. Setting both to the same scale avoids it.</li>
+      <li>Cursors that apps draw themselves, such as the grab hand in a browser, keep their Windows look.</li>
+      <li>It lives in the system tray and has no main window. Right-click the tray icon for Preferences and Exit.</li>
+    </ul>
+  </section>
+
+  <section class="section get" aria-labelledby="get">
+    <h2 id="get">Get WormsCursor</h2>
+    <div class="actions">
+      <a class="button" href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Setup.exe">Download the installer</a>
+      <a class="text-link" href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Portable.zip">Portable zip</a>
+      <a class="text-link" href="https://github.com/dawidope/WormsCursor">Source on GitHub</a>
+    </div>
+    <p class="note">For Windows. It updates itself from GitHub releases.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <ul>
+      <li><a href="https://github.com/dawidope/WormsCursor">GitHub</a></li>
+      <li><a href="https://github.com/dawidope/WormsCursor/blob/main/LICENSE">MIT license</a></li>
+      <li><a href="https://github.com/dawidope">Made by Dawid</a></li>
+      <li><a href="https://elph.dev">elph.dev</a></li>
+    </ul>
+    <p>WormsCursor is a fan project, not affiliated with the makers of Worms.</p>
+  </div>
+</footer>
+
+<script>
+/*
+ * The page behaves like the app. The cursor physics below is the app's own
+ * (WormsCursor.Core/CursorEngine.cs, same constants), stepped at 240 Hz.
+ * With a mouse, the visitor drives the cursor. Without one, a short script
+ * drives it and a finger can take over.
+ */
+(function () {
+  "use strict";
+  var doc = document.documentElement;
+  if (doc.className.indexOf("wc") < 0) return;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var hero = $("hero"), stage = $("stage"), frame = $("frame"), scene = $("scene"), layer = $("cursorLayer");
+  var NS = "http://www.w3.org/2000/svg";
+  var TAU = Math.PI * 2;
+  var RAD = Math.PI / 180;
+
+  // ------------------------------------------------------------ cursor physics (from the app)
+  var SZ = 64;
+  var TAIL = SZ * 0.4;
+  var TURN_DPS = 720, AIM_SMOOTH = 0.5, HYST_DEG = 3, PEND_K = 130, PEND_C = 3;
+  var H = 1 / 240;
+
+  function pendulum(rest, max) {
+    var p = { x: 0, y: 0, vx: 0, vy: 0, deg: 0, init: false };
+    p.step = function (ax, ay, dt) {
+      if (!p.init) { p.x = ax; p.y = ay + rest; p.init = true; }
+      p.vx += ((ax - p.x) * PEND_K - p.vx * PEND_C) * dt;
+      p.vy += ((ay - p.y) * PEND_K + rest * PEND_K - p.vy * PEND_C) * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      var len = Math.hypot(p.x - ax, p.y - ay);
+      if (len > max) {
+        var nx = (p.x - ax) / len, ny = (p.y - ay) / len;
+        p.x = ax + nx * max;
+        p.y = ay + ny * max;
+        var out = p.vx * nx + p.vy * ny;
+        if (out > 0) { p.vx -= out * nx; p.vy -= out * ny; }
+      }
+      p.deg = Math.atan2(p.y - ay, p.x - ax) / RAD - 90;
+    };
+    return p;
+  }
+  function spring(k, c, start) {
+    var s = { v: 0, value: start || 0 };
+    s.step = function (target, dt) {
+      s.v += ((target - s.value) * k - s.v * c) * dt;
+      s.value += s.v * dt;
+      return s.value;
+    };
+    s.floor = function () { if (s.value < 0) s.value = 0; return s.value; };
+    return s;
+  }
+
+  var zoom = 2;               // screen pixels per app unit
+  var sim = {
+    px: 0, py: 0,             // last simulated position, in app units
+    accX: 0, accY: 0, deg: -45, target: -45,
+    sx: Math.cos(-45 * RAD), sy: Math.sin(-45 * RAD),
+    tail: pendulum(SZ * 0.3, SZ * 0.42),
+    below: pendulum(SZ * 0.42, SZ * 0.6),
+    ibX: spring(70, 3.5), ibY: spring(70, 3.5),
+    we: spring(90, 4.5), no: spring(130, 6), recoil: spring(120, 12),
+    pop: spring(220, 12, 1),
+    hopY: spring(190, 11), hopX: spring(300, 13), hopDir: 1,
+    noAng: 0, phase: 0, t: 0, down: false
+  };
+
+  function simTick(x, y) {
+    var dt = H;
+    var dx = x - sim.px, dy = y - sim.py;
+    sim.px = x; sim.py = y;
+
+    // Direction comes from accumulated travel, so one pixel of jitter does not wobble the arrow.
+    sim.accX += dx; sim.accY += dy;
+    var dist = Math.hypot(sim.accX, sim.accY);
+    if (dist >= 8 / zoom) {
+      sim.sx = sim.sx * (1 - AIM_SMOOTH) + (sim.accX / dist) * AIM_SMOOTH;
+      sim.sy = sim.sy * (1 - AIM_SMOOTH) + (sim.accY / dist) * AIM_SMOOTH;
+      sim.accX = 0; sim.accY = 0;
+      var next = Math.atan2(sim.sy, sim.sx) / RAD;
+      var off = Math.abs((((next - sim.target) % 360) + 540) % 360 - 180);
+      if (off > HYST_DEG) sim.target = next;
+    }
+    var diff = (((sim.target - sim.deg) % 360) + 540) % 360 - 180;
+    var max = TURN_DPS * dt;
+    sim.deg = Math.abs(diff) <= max ? sim.target : sim.deg + (diff > 0 ? max : -max);
+
+    var rad = sim.deg * RAD;
+    sim.tail.step(x - TAIL * Math.cos(rad), y - TAIL * Math.sin(rad), dt);
+    sim.below.step(x, y, dt);
+
+    var vx = (dx / dt) * zoom, vy = (dy / dt) * zoom;
+    var spd = Math.hypot(vx, vy);
+    var sway = spd > 1 ? Math.min(spd / 1600, 1) * SZ * 0.175 : 0;
+    sim.ibX.step(spd > 1 ? (-vx / spd) * sway : 0, dt);
+    sim.ibY.step(spd > 1 ? (-vy / spd) * sway : 0, dt);
+    sim.we.step(Math.min(Math.abs(vx) / 1300, 1), dt);
+    if (spd > 25) sim.noAng = Math.atan2(vy, vx) / RAD;
+    sim.no.step(Math.min(spd / 1100, 1) * 0.28, dt);
+    sim.pop.step(sim.down ? 0.86 : 1, dt);
+    sim.hopY.step(0, dt);
+    sim.hopX.step(0, dt);
+    sim.recoil.step(Math.min(spd / 1500, 1) * SZ * 0.105, dt);
+    sim.phase += dt * 1.6 * TAU;
+    sim.t += dt;
+  }
+  function keyHop() {
+    sim.hopY.v = -SZ * 1.15;
+    sim.hopX.v = sim.hopDir * SZ * 0.6;
+    sim.hopDir = -sim.hopDir;
+  }
+
+  // ------------------------------------------------------------ cursor drawing (shapes from the app)
+  var OB = 1.4;
+  var ARROW = "0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9";
+  var CRAB = "M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z";
+  var HAND = "M-2.81 11.74C-2.81 8.96 -2.81 6.17 -2.81 3.38C-2.81 1.78 -2.09 0.75 -1.18 0.28C-1.15 0.27 -1.12 0.25 -1.09 0.24C-1.05 0.22 -1.02 0.21 -0.99 0.20C-0.96 0.18 -0.93 0.17 -0.90 0.16C-0.87 0.15 -0.83 0.14 -0.80 0.13C-0.77 0.12 -0.74 0.11 -0.70 0.10C-0.67 0.09 -0.64 0.08 -0.61 0.07C-0.57 0.06 -0.54 0.06 -0.51 0.05C-0.47 0.04 -0.44 0.04 -0.41 0.03C-0.37 0.03 -0.34 0.02 -0.30 0.02C-0.27 0.01 -0.24 0.01 -0.20 0.01C-0.17 0.01 -0.14 0.00 -0.10 0.00C-0.07 0.00 -0.03 0.00 0.00 0.00C0.03 0.00 0.07 0.00 0.10 0.00C0.14 0.00 0.17 0.01 0.20 0.01C0.24 0.01 0.27 0.01 0.30 0.02C0.34 0.02 0.37 0.03 0.41 0.03C0.44 0.04 0.47 0.04 0.51 0.05C0.54 0.06 0.57 0.06 0.61 0.07C0.64 0.08 0.67 0.09 0.70 0.10C0.74 0.11 0.77 0.12 0.80 0.13C0.83 0.14 0.87 0.15 0.90 0.16C0.93 0.17 0.96 0.18 0.99 0.20C1.02 0.21 1.05 0.22 1.09 0.24C1.12 0.25 1.15 0.27 1.18 0.28C2.10 0.75 2.82 1.78 2.82 3.36C2.82 4.02 2.82 4.69 2.82 5.36C2.84 5.35 2.86 5.35 2.87 5.34C2.89 5.34 2.91 5.34 2.93 5.34C2.95 5.34 2.96 5.33 2.98 5.33C3.26 5.33 3.54 5.33 3.82 5.33C3.83 5.33 3.85 5.33 3.86 5.34C3.88 5.34 3.89 5.34 3.91 5.34C3.92 5.34 3.94 5.35 3.95 5.35C4.95 5.51 5.46 6.18 5.69 7.05C5.72 7.03 5.76 7.01 5.79 6.99C5.83 6.98 5.87 6.97 5.90 6.96C5.94 6.96 5.98 6.96 6.02 6.95C6.29 6.95 6.57 6.95 6.85 6.95C6.87 6.95 6.88 6.95 6.90 6.95C6.91 6.95 6.93 6.96 6.94 6.96C6.96 6.96 6.97 6.96 6.99 6.97C8.06 7.14 8.55 7.88 8.77 8.83C8.79 8.83 8.81 8.83 8.82 8.82C8.84 8.82 8.86 8.82 8.88 8.81C8.90 8.81 8.91 8.81 8.93 8.81C9.21 8.81 9.49 8.81 9.77 8.81C9.78 8.81 9.80 8.81 9.81 8.81C9.83 8.82 9.84 8.82 9.86 8.82C9.87 8.82 9.89 8.82 9.90 8.83C12.20 9.19 12.16 12.15 12.14 14.07C12.14 14.13 12.14 14.19 12.14 14.54C12.16 15.25 12.17 15.96 12.19 16.67C12.19 16.68 12.19 16.69 12.19 16.69C12.19 16.70 12.19 16.71 12.19 16.72C12.19 16.72 12.19 16.73 12.19 16.74C12.09 18.82 11.15 20.44 10.18 22.11C10.15 22.16 10.12 22.21 10.09 22.25C10.08 22.28 10.06 22.31 10.04 22.34C10.03 22.37 10.01 22.40 9.99 22.43C9.98 22.46 9.96 22.49 9.94 22.52C9.92 22.55 9.90 22.58 9.88 22.61C9.86 22.64 9.85 22.67 9.83 22.70C9.81 22.73 9.79 22.76 9.77 22.78C9.75 22.81 9.73 22.84 9.71 22.87C9.69 22.90 9.66 22.92 9.64 22.95C9.62 22.98 9.60 23.01 9.58 23.03C9.56 23.06 9.54 23.09 9.51 23.11C9.49 23.14 9.47 23.17 9.45 23.19C9.42 23.22 9.40 23.25 9.38 23.27C9.35 23.30 9.33 23.32 9.31 23.35C9.28 23.37 9.26 23.40 9.23 23.42C9.21 23.45 9.19 23.47 9.16 23.50C9.14 23.52 9.11 23.54 9.09 23.57C9.06 23.59 9.03 23.61 9.01 23.64C8.98 23.66 8.96 23.68 8.93 23.71C8.90 23.73 8.88 23.75 8.85 23.77C8.82 23.80 8.80 23.82 8.77 23.84C8.74 23.86 8.72 23.88 8.69 23.90C8.66 23.92 8.63 23.94 8.60 23.97C8.58 23.98 8.55 24.00 8.52 24.02C8.49 24.04 8.46 24.06 8.43 24.08C8.41 24.09 8.38 24.11 8.35 24.13C8.32 24.15 8.29 24.16 8.26 24.18C8.23 24.19 8.20 24.21 8.17 24.22C8.14 24.24 8.11 24.25 8.08 24.27C8.04 24.28 8.01 24.30 7.98 24.31C7.95 24.32 7.92 24.33 7.89 24.35C7.86 24.36 7.82 24.37 7.79 24.38C7.76 24.39 7.73 24.40 7.70 24.42C7.66 24.42 7.63 24.43 7.60 24.44C7.57 24.45 7.53 24.46 7.50 24.47C7.47 24.48 7.43 24.49 7.40 24.49C7.37 24.50 7.33 24.51 7.30 24.51C7.27 24.52 7.23 24.53 7.20 24.53C7.17 24.54 7.13 24.54 7.10 24.55C7.07 24.55 7.03 24.55 7.00 24.56C6.96 24.56 6.93 24.56 6.90 24.56C6.86 24.57 6.83 24.57 6.79 24.57C6.76 24.57 6.73 24.57 6.69 24.57C4.29 24.57 1.88 24.57 -0.52 24.57C-0.55 24.57 -0.59 24.57 -0.62 24.57C-0.66 24.57 -0.69 24.57 -0.72 24.57C-0.76 24.57 -0.79 24.56 -0.82 24.56C-0.86 24.55 -0.89 24.55 -0.92 24.54C-0.96 24.54 -0.99 24.53 -1.02 24.52C-1.05 24.51 -1.09 24.51 -1.12 24.50C-1.15 24.49 -1.18 24.48 -1.22 24.47C-1.25 24.45 -1.28 24.44 -1.31 24.43C-1.34 24.42 -1.37 24.40 -1.40 24.39C-1.43 24.37 -1.46 24.36 -1.49 24.34C-1.52 24.33 -1.55 24.31 -1.58 24.29C-1.61 24.28 -1.64 24.26 -1.66 24.24C-1.69 24.22 -1.72 24.20 -1.75 24.18C-1.77 24.16 -1.80 24.14 -1.82 24.12C-1.85 24.09 -1.87 24.07 -1.90 24.05C-1.92 24.02 -1.95 24.00 -1.97 23.98C-1.99 23.95 -2.01 23.93 -2.04 23.90C-2.06 23.87 -2.08 23.85 -2.10 23.82C-2.12 23.79 -2.14 23.77 -2.16 23.74C-2.17 23.71 -2.19 23.68 -2.21 23.65C-2.54 23.16 -2.76 22.45 -2.88 21.59C-4.39 19.31 -5.89 17.03 -7.40 14.75C-7.42 14.72 -7.44 14.69 -7.46 14.67C-7.48 14.64 -7.50 14.61 -7.52 14.58C-7.54 14.55 -7.56 14.52 -7.58 14.49C-7.60 14.47 -7.62 14.44 -7.64 14.41C-7.66 14.38 -7.68 14.35 -7.70 14.32C-7.72 14.29 -7.74 14.26 -7.76 14.23C-7.77 14.20 -7.79 14.17 -7.81 14.14C-7.83 14.11 -7.85 14.08 -7.87 14.05C-7.88 14.02 -7.90 13.99 -7.92 13.96C-7.94 13.93 -7.95 13.90 -7.97 13.87C-7.99 13.84 -8.00 13.81 -8.02 13.78C-8.04 13.75 -8.06 13.72 -8.07 13.69C-8.09 13.66 -8.10 13.63 -8.12 13.60C-8.14 13.56 -8.15 13.53 -8.17 13.50C-8.18 13.47 -8.20 13.44 -8.21 13.41C-8.23 13.38 -8.24 13.34 -8.26 13.31C-8.27 13.28 -8.29 13.25 -8.30 13.22C-8.32 13.19 -8.33 13.16 -8.34 13.13C-8.36 13.09 -8.37 13.06 -8.38 13.03C-8.40 13.00 -8.41 12.97 -8.42 12.94C-8.43 12.91 -8.44 12.87 -8.46 12.84C-8.47 12.81 -8.48 12.78 -8.49 12.75C-8.50 12.71 -8.51 12.68 -8.52 12.65C-8.53 12.62 -8.54 12.58 -8.55 12.55C-8.56 12.52 -8.57 12.49 -8.57 12.45C-8.58 12.42 -8.59 12.39 -8.60 12.36C-8.60 12.32 -8.61 12.29 -8.62 12.26C-8.63 12.22 -8.63 12.19 -8.64 12.16C-8.64 12.12 -8.65 12.09 -8.66 12.06C-8.66 12.02 -8.67 11.99 -8.67 11.96C-8.67 11.92 -8.68 11.89 -8.68 11.86C-8.69 11.82 -8.69 11.79 -8.69 11.76C-8.70 11.72 -8.70 11.69 -8.70 11.65C-8.70 11.62 -8.71 11.58 -8.71 11.55C-8.71 11.51 -8.71 11.48 -8.71 11.45C-8.71 11.41 -8.71 11.38 -8.71 11.34C-8.71 11.31 -8.70 11.27 -8.70 11.24C-8.70 11.20 -8.70 11.17 -8.69 11.14C-8.69 11.10 -8.68 11.07 -8.68 11.03C-8.67 11.00 -8.67 10.96 -8.66 10.93C-8.66 10.90 -8.65 10.86 -8.64 10.83C-8.64 10.79 -8.63 10.76 -8.62 10.73C-8.61 10.69 -8.60 10.66 -8.59 10.63C-8.58 10.59 -8.57 10.56 -8.56 10.53C-8.55 10.50 -8.54 10.46 -8.53 10.43C-8.52 10.40 -8.51 10.37 -8.49 10.33C-8.48 10.30 -8.46 10.27 -8.45 10.24C-8.43 10.21 -8.42 10.18 -8.40 10.15C-8.38 10.12 -8.36 10.09 -8.35 10.06C-8.33 10.03 -8.31 10.01 -8.29 9.98C-8.26 9.95 -8.24 9.92 -8.22 9.90C-8.20 9.87 -8.18 9.85 -8.15 9.82C-8.13 9.80 -8.10 9.77 -8.08 9.75C-8.05 9.73 -8.03 9.70 -8.00 9.68C-7.97 9.66 -7.95 9.64 -7.92 9.62C-7.89 9.60 -7.86 9.58 -7.83 9.56C-7.80 9.54 -7.77 9.52 -7.75 9.51C-7.71 9.49 -7.68 9.48 -7.65 9.46C-7.62 9.45 -7.59 9.43 -7.56 9.42C-7.53 9.41 -7.49 9.39 -7.46 9.38C-7.43 9.37 -7.40 9.36 -7.36 9.35C-7.33 9.35 -7.30 9.34 -7.26 9.33C-7.23 9.32 -7.20 9.32 -7.16 9.31C-7.13 9.30 -7.10 9.30 -7.06 9.29C-7.03 9.29 -6.99 9.29 -6.96 9.28C-6.93 9.28 -6.89 9.28 -6.86 9.28C-6.82 9.28 -6.79 9.28 -6.75 9.28C-6.72 9.28 -6.69 9.28 -6.65 9.29C-6.62 9.29 -6.58 9.29 -6.55 9.29C-6.52 9.30 -6.48 9.30 -6.45 9.31C-6.41 9.32 -6.38 9.32 -6.35 9.33C-6.31 9.34 -6.28 9.35 -6.25 9.35C-6.21 9.36 -6.18 9.37 -6.15 9.38C-6.11 9.39 -6.08 9.40 -6.05 9.41C-6.01 9.42 -5.98 9.43 -5.95 9.44C-5.92 9.45 -5.88 9.47 -5.85 9.48C-5.82 9.49 -5.79 9.50 -5.75 9.52C-5.72 9.53 -5.69 9.54 -5.66 9.56C-5.63 9.57 -5.60 9.59 -5.57 9.60C-5.54 9.62 -5.51 9.63 -5.48 9.65C-5.45 9.67 -5.41 9.68 -5.38 9.70C-5.35 9.72 -5.33 9.73 -5.30 9.75C-5.27 9.77 -5.24 9.79 -5.21 9.81C-5.18 9.83 -5.15 9.85 -5.12 9.86C-5.09 9.88 -5.07 9.90 -5.04 9.93C-5.01 9.95 -4.98 9.97 -4.96 9.99C-4.93 10.01 -4.90 10.03 -4.87 10.05C-4.51 10.36 -3.90 10.85 -3.31 11.34C-3.15 11.47 -2.98 11.60 -2.82 11.74C-2.81 11.74 -2.81 11.74 -2.81 11.74Z";
+  var HAND_LINES = "M2.82 5.36V9.29M5.69 7.05V10.98M8.77 8.83V12.77M5.04 15.29V18.54M7.96 16.29V18.54";
+
+  function el(name, attrs, parent) {
+    var node = document.createElementNS(NS, name);
+    for (var key in attrs) node.setAttribute(key, attrs[key]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  // Outline underneath, fill on top: the way Stroke() draws in the app.
+  function doubled(parent, name, width, color) {
+    var base = { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
+    var under = el(name, base, parent), over = el(name, base, parent);
+    under.setAttribute("stroke", "#000"); under.setAttribute("stroke-width", width + 2 * OB);
+    over.setAttribute("stroke", color || "#fff"); over.setAttribute("stroke-width", width);
+    return function (key, value) { under.setAttribute(key, value); over.setAttribute(key, value); };
+  }
+
+  var HALF = 100;             // the cursor canvas reaches this many app units around the hot spot
+  var curSvg = el("svg", { viewBox: -HALF + " " + -HALF + " " + 2 * HALF + " " + 2 * HALF }, layer);
+  var G = {};
+  var white = { fill: "#fff", stroke: "#000", "stroke-width": OB, "stroke-linejoin": "round", "stroke-linecap": "round" };
+
+  G.crab = el("g", {}, curSvg);
+  (function () {
+    var k = (SZ * 0.42) / 24;
+    var inner = el("g", { transform: "scale(" + k + ") translate(-12 -12.5)" }, G.crab);
+    el("path", { d: CRAB, fill: "none", stroke: "rgb(36,36,36)", "stroke-width": (2 * SZ * 0.03) / k, "stroke-linejoin": "round" }, inner);
+    el("path", { d: CRAB, fill: "#D97757", "fill-rule": "evenodd" }, inner);
+  })();
+
+  G.ring = el("g", {}, curSvg);
+  var ringDots = [];
+  for (var d = 0; d < 8; d++) {
+    ringDots.push(el("circle", {
+      r: SZ * 0.06 * (1 - 0.65 * (d / 8)), fill: "#fff", stroke: "#000", "stroke-width": OB, opacity: 1 - 0.78 * (d / 8)
+    }, G.ring));
+  }
+
+  G.question = el("g", {}, curSvg);
+  (function () {
+    var r = SZ * 0.085, dotR = SZ * 0.035, end = r * 2.45;
+    var dotY = end + SZ * 0.0425 + dotR;
+    var cy = (-(SZ * 0.05) / 2 - OB + dotY + dotR + OB) / 2;
+    var inner = el("g", { transform: "translate(0 " + -cy + ")" }, G.question);
+    var hook = "M" + -r * 0.95 + " " + r * 1.05 + "C" + -r * 1.15 + " " + -r * 0.55 + " " + r * 1.15 + " " + -r * 0.55 + " " +
+      r * 0.95 + " " + r * 1.05 + "C" + r * 0.7 + " " + r * 1.65 + " 0 " + r * 1.55 + " 0 " + end;
+    doubled(inner, "path", SZ * 0.05)("d", hook);
+    el("circle", { cy: dotY, r: dotR + OB, fill: "#000" }, inner);
+    el("circle", { cy: dotY, r: dotR, fill: "#fff" }, inner);
+  })();
+
+  G.arrow = el("polygon", Object.assign({ points: ARROW }, white), curSvg);
+  G.hand = el("g", white, curSvg);
+  el("path", { d: HAND }, G.hand);
+  el("path", { d: HAND_LINES, fill: "none" }, G.hand);
+
+  G.ibeam = el("g", {}, curSvg);
+  var setBeam = doubled(G.ibeam, "path", SZ * 0.035);
+
+  G.we = el("g", {}, curSvg);
+  var taffyUnder = el("path", { fill: "#000", stroke: "#000", "stroke-width": 2 * OB, "stroke-linejoin": "round" }, G.we);
+  var taffyOver = el("path", { fill: "#fff" }, G.we);
+
+  G.no = el("g", {}, curSvg);
+  var RED = "rgb(222,50,50)";
+  (function () {
+    var h = SZ * 0.2 * 0.98 * Math.SQRT1_2;
+    doubled(G.no, "path", SZ * 0.052, RED)("d", "M" + -h + " " + -h + "L" + h + " " + h);
+  })();
+  var noRing = el("g", {}, G.no);
+  var setNoRing = doubled(noRing, "ellipse", SZ * 0.052, RED);
+
+  // The crosshair: a centre dot, four ticks that spread when you move fast, and a slowly turning broken ring.
+  G.cross = el("g", {}, curSvg);
+  var setTicks = doubled(G.cross, "path", SZ * 0.049);
+  var setArcs = doubled(G.cross, "path", SZ * 0.049);
+  el("circle", { r: SZ * 0.0245 + OB, fill: "#000" }, G.cross);
+  el("circle", { r: SZ * 0.0245, fill: "#fff" }, G.cross);
+
+  function taffyPath(stretch) {
+    var st = Math.max(0, stretch);
+    var sh = SZ * 0.044, wa = sh * (1 - 0.62 * Math.min(st, 1)), hw = SZ * 0.115;
+    var bs = SZ * (0.05 + 0.13 * st), tip = bs + SZ * 0.175, k = bs * 0.5;
+    var f = function (n) { return n.toFixed(2); };
+    return "M" + f(-tip) + " 0L" + f(-bs) + " " + f(-hw) + "L" + f(-bs) + " " + f(-sh) +
+      "C" + f(-k) + " " + f(-sh) + " " + f(-k) + " " + f(-wa) + " 0 " + f(-wa) +
+      "C" + f(k) + " " + f(-wa) + " " + f(k) + " " + f(-sh) + " " + f(bs) + " " + f(-sh) +
+      "L" + f(bs) + " " + f(-hw) + "L" + f(tip) + " 0L" + f(bs) + " " + f(hw) + "L" + f(bs) + " " + f(sh) +
+      "C" + f(k) + " " + f(sh) + " " + f(k) + " " + f(wa) + " 0 " + f(wa) +
+      "C" + f(-k) + " " + f(wa) + " " + f(-k) + " " + f(sh) + " " + f(-bs) + " " + f(sh) + "L" + f(-bs) + " " + f(hw) + "Z";
+  }
+
+  var shown = {};
+  function show(name, on) {
+    if (shown[name] === on) return;
+    shown[name] = on;
+    G[name].setAttribute("display", on ? "inline" : "none");
+  }
+  var ptr = { x: 0, y: 0 };   // the cursor's hot spot, in stage pixels
+  var kind = "arrow";
+  var crabScale = 0;
+  var tailSide = 1, tailPush = 0;
+
+  function drawCursor() {
+    var n = function (v) { return v.toFixed(2); };
+    var onTail = kind === "arrow" || kind === "hand" || kind === "busy" || kind === "help";
+    var bobX = sim.tail.x - sim.px, bobY = sim.tail.y - sim.py;
+    if (onTail) {
+      // The one place this page departs from the app: when the arrow points down, whatever hangs on the tail
+      // would land on the arrow itself. Here it rests against the arrow's side, so the two never overlap.
+      var ac = Math.cos(sim.deg * RAD), as = Math.sin(sim.deg * RAD);
+      var along = bobX * ac + bobY * as, across = -bobX * as + bobY * ac;
+      var need = Math.max(0, Math.min(1, (along + 38) / 12)) * 23;
+      if (Math.abs(across) >= need) tailSide = across > 0 ? 1 : -1;
+      var want = Math.abs(across) < need ? tailSide * need - across : 0;
+      tailPush += (want - tailPush) * 0.35;
+      bobX -= tailPush * as;
+      bobY += tailPush * ac;
+    }
+
+    show("arrow", kind === "arrow" || kind === "busy" || kind === "help");
+    show("hand", kind === "hand");
+    show("ring", kind === "busy");
+    show("question", kind === "help");
+    show("ibeam", kind === "ibeam");
+    show("we", kind === "we");
+    show("no", kind === "no");
+    show("cross", kind === "cross");
+    show("crab", crabScale > 0.01);
+
+    if (shown.arrow) {
+      G.arrow.setAttribute("transform", "rotate(" + n(sim.deg) + ") scale(" + n(kind === "arrow" ? sim.pop.value : 1) + ")");
+    }
+    if (shown.hand) {
+      G.hand.setAttribute("transform", "rotate(" + n(sim.deg + 90) + ") scale(" + n(sim.pop.value) + ")");
+    }
+    if (shown.ring) {
+      for (var i = 0; i < 8; i++) {
+        var a = sim.phase + (i * TAU) / 8;
+        ringDots[i].setAttribute("cx", n(bobX + Math.cos(a) * SZ * 0.16));
+        ringDots[i].setAttribute("cy", n(bobY + Math.sin(a) * SZ * 0.16));
+      }
+    }
+    if (shown.question) {
+      G.question.setAttribute("transform", "translate(" + n(bobX) + " " + n(bobY) + ") rotate(" + n(sim.tail.deg + 180) + ")");
+    }
+    if (shown.ibeam) {
+      var h = SZ * 0.17, serif = SZ * 0.065;
+      var tx = sim.ibX.value, ty = -h + sim.ibY.value;
+      var c2x = sim.ibX.value * 0.55, c2y = -h * 0.35;
+      var len = Math.hypot(tx - c2x, ty - c2y) || 1;
+      var px = -(ty - c2y) / len, py = (tx - c2x) / len;
+      setBeam("d", "M0 " + n(h) + "C0 " + n(h * 0.15) + " " + n(c2x) + " " + n(c2y) + " " + n(tx) + " " + n(ty) +
+        "M" + n(-serif) + " " + n(h) + "L" + n(serif) + " " + n(h) +
+        "M" + n(tx - px * serif) + " " + n(ty - py * serif) + "L" + n(tx + px * serif) + " " + n(ty + py * serif));
+      G.ibeam.setAttribute("transform", "translate(" + n(sim.hopX.value) + " " + n(sim.hopY.value) + ")");
+    }
+    if (shown.we) {
+      var path = taffyPath(sim.we.floor());
+      taffyUnder.setAttribute("d", path);
+      taffyOver.setAttribute("d", path);
+    }
+    if (shown.no) {
+      var r = SZ * 0.2, e = sim.no.value;
+      noRing.setAttribute("transform", "rotate(" + n(sim.noAng) + ")");
+      setNoRing("rx", n(r * (1 + e)));
+      setNoRing("ry", n(r * (1 - e * 0.7)));
+    }
+    if (shown.cross) {
+      var gap = SZ * 0.063 + SZ * 0.0126 * Math.sin(sim.t * TAU * 0.6) + sim.recoil.floor();
+      var tick = SZ * 0.105, ringR = SZ * 0.224, turn = sim.t * 30, ticks = "", arcs = "";
+      for (var q = 0; q < 4; q++) {
+        var ca = Math.cos(q * Math.PI / 2), sa = Math.sin(q * Math.PI / 2);
+        ticks += "M" + n(gap * ca) + " " + n(gap * sa) + "L" + n((gap + tick) * ca) + " " + n((gap + tick) * sa);
+        var a1 = (turn + q * 90 + 12) * RAD, a2 = (turn + q * 90 + 78) * RAD;
+        arcs += "M" + n(ringR * Math.cos(a1)) + " " + n(ringR * Math.sin(a1)) + "A" + n(ringR) + " " + n(ringR) + " 0 0 1 " +
+          n(ringR * Math.cos(a2)) + " " + n(ringR * Math.sin(a2));
+      }
+      setTicks("d", ticks);
+      setArcs("d", arcs);
+      G.cross.setAttribute("transform", "scale(" + n(sim.pop.value) + ")");
+    }
+    if (shown.crab) {
+      // Under the round cursors the crab hangs a little lower, so the two never touch.
+      var drop = kind === "no" || kind === "cross" ? 1.5 : kind === "ibeam" ? 1.15 : 1;
+      var cx = onTail ? bobX : (sim.below.x - sim.px) * drop;
+      var cy = onTail ? bobY : (sim.below.y - sim.py) * drop;
+      var cd = onTail ? sim.tail.deg : sim.below.deg;
+      G.crab.setAttribute("transform", "translate(" + n(cx) + " " + n(cy) + ") rotate(" + n(cd) + ") scale(" + n(crabScale) + ")");
+    }
+    curSvg.style.transform = "translate3d(" + (ptr.x - HALF * zoom).toFixed(1) + "px," + (ptr.y - HALF * zoom).toFixed(1) + "px,0)";
+  }
+
+  // ------------------------------------------------------------ where things are
+  // Items are placed by CSS. These matrices turn an item's own coordinates into stage pixels and back.
+  var VIEW_W = 1600, VIEW_H = 900;
+  var root = $("root");
+  var mats = {};
+  var base = [1, 0, 0, 1, 0, 0];
+  var layout = { maxW: 520, dodgeX: 120, dodgeY: 0, notes: true };
+  var sceneScale = 1;         // stage pixels per scene unit, at the root
+
+  function mul(a, b) {
+    return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3],
+      a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+  }
+  function cssMatrix(node) {
+    var m = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+    return [m.a, m.b, m.c, m.d, m.e, m.f];
+  }
+  function measure() {
+    var st = stage.getBoundingClientRect(), fr = frame.getBoundingClientRect();
+    var k = Math.min(fr.width / VIEW_W, fr.height / VIEW_H);
+    base = [k, 0, 0, k, fr.left - st.left + (fr.width - VIEW_W * k) / 2, fr.top - st.top + (fr.height - VIEW_H * k) / 2];
+    base = mul(base, cssMatrix(root));
+    sceneScale = base[0];
+    mats = {};
+    zoom = Math.max(1.7, Math.min(2.5, fr.width / 600));
+    curSvg.setAttribute("width", 2 * HALF * zoom);
+    curSvg.setAttribute("height", 2 * HALF * zoom);
+    layer.style.top = stage.offsetTop + "px";
+    layer.style.height = st.height + "px";
+    layout.notes = getComputedStyle($("win2")).display !== "none";
+    isles.isleA.water = cssNumber("isleA", "--water", 150);
+    for (var i = 0; i < worms.list.length; i++) worms.list[i].x = cssNumber(worms.list[i].id, "--x", 200);
+    layout.maxW = cssNumber("win1", "--maxw", 520);
+    layout.dodgeX = cssNumber("folder", "--dodge-x", 120);
+    layout.dodgeY = cssNumber("folder", "--dodge-y", 0);
+  }
+  function mat(id) {
+    if (mats[id]) return mats[id];
+    var node = $(id), m = cssMatrix(node);
+    for (var p = node.parentNode; p && p !== root; p = p.parentNode) {
+      if (p.classList && p.classList.contains("it")) m = mul(cssMatrix(p), m);
+    }
+    return (mats[id] = mul(base, m));
+  }
+  function toStage(id, x, y) {
+    var m = mat(id);
+    return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] };
+  }
+  function toLocal(id, x, y) {
+    var m = mat(id);
+    var det = m[0] * m[3] - m[1] * m[2];
+    var dx = x - m[4], dy = y - m[5];
+    return { x: (m[3] * dx - m[2] * dy) / det, y: (-m[1] * dx + m[0] * dy) / det };
+  }
+  function cssNumber(id, name, fallback) {
+    var v = parseFloat(getComputedStyle($(id)).getPropertyValue(name));
+    return isNaN(v) ? fallback : v;
+  }
+
+  // ------------------------------------------------------------ the desktop
+  var T = 0;                  // scene clock in seconds; it only runs while the scene is animating
+  var W1 = { w: 380, min: 300, open: false, pop: 0, popFrom: -1, closing: -1 };
+  var load = { at: -1 };
+  var help = { on: false, bubbleAt: -1 };
+  var snail = { shockUntil: -1, pokeAt: -1, sx: 0 };
+  var notes = { lines: ["", ""], queue: [], next: 0, focusUntil: -1 };
+  var NOTE_TEXT = ["2. nap", "3. snacks"];
+  var file = { held: false, x: 0, y: 0, grabX: 0, grabY: 0, backAt: -1, backX: 0, backY: 0 };
+  var folder = { near: false, dodge: 0, wary: false, calmAt: -1, nearAt: 0 };
+  var term = { state: "working", doneAt: 6, queue: [], typed: "", focusUntil: -1, files: 3 };
+  var crab = { at: -1, off: -1, aside: false, asideAt: -9 };
+  var autoLoadAt = -1;
+  var drag = null;            // "edge" or "file" while the button is held on one of them
+  var zone = "";
+
+  function setText(node, value) { if (node.textContent !== value) node.textContent = value; }
+  function display(node, on) { node.setAttribute("display", on ? "inline" : "none"); }
+  function popIn(t, len) {
+    if (t < 0) return 0;
+    var u = t / len;
+    return u >= 2.5 ? 1 : 1 - Math.exp(-4.2 * u) * Math.cos(6.5 * u);
+  }
+
+  // The snail stretches with its window. Coordinates are scaled by hand so the outline keeps its width.
+  var SN_BODY = [-134, 62, -120, 40, -70, 34, -20, 34, 20, 34, 40, 20, 48, -10, 54, -44, 100, -56, 116, -26, 130, 2, 112, 62, 70, 62];
+  var SN_SPIRAL = $("snSpiral").getAttribute("d").slice(1).split("L").map(function (p) { return p.split(" ").map(Number); });
+  function drawSnail(sx, shock, wob) {
+    var n = function (v) { return v.toFixed(1); };
+    var b = SN_BODY.map(function (v, i) { return i % 2 ? v : n(v * sx); });
+    $("snBody").setAttribute("d", "M" + b[0] + " " + b[1] + "C" + b.slice(2, 8).join(" ") + "C" + b.slice(8, 14).join(" ") +
+      "C" + b.slice(14, 20).join(" ") + "C" + b.slice(20, 26).join(" ") + "Z");
+    $("snFeelers").setAttribute("d", "M" + n(62 * sx) + " -40L" + n((72 + wob) * sx) + " -96M" + n(92 * sx) + " -40L" + n((108 + wob) * sx) + " -90");
+    $("snShell").setAttribute("cx", n(-18 * sx));
+    $("snShell").setAttribute("rx", n(58 * sx));
+    $("snSpiral").setAttribute("transform", "translate(" + n(-18 * sx) + " -8)");
+    $("snSpiral").setAttribute("d", "M" + SN_SPIRAL.map(function (p) { return n(p[0] * sx) + " " + p[1]; }).join("L"));
+    var eye = (shock ? 18 : 13), wide = eye * (1 + (sx - 1) * 0.6);
+    $("snEyeA").setAttribute("cx", n((72 + wob) * sx)); $("snEyeA").setAttribute("rx", n(wide)); $("snEyeA").setAttribute("ry", eye);
+    $("snEyeB").setAttribute("cx", n((108 + wob) * sx)); $("snEyeB").setAttribute("rx", n(wide)); $("snEyeB").setAttribute("ry", eye);
+    $("snPupilA").setAttribute("cx", n((73 + wob) * sx)); $("snPupilA").setAttribute("r", shock ? 5 : 7);
+    $("snPupilB").setAttribute("cx", n((109 + wob) * sx)); $("snPupilB").setAttribute("r", shock ? 5 : 7);
+    $("snSmile").setAttribute("d", "M" + n(80 * sx) + " -8q" + n(12 * sx) + " 12 " + n(24 * sx) + " 0");
+    $("snGasp").setAttribute("cx", n(92 * sx));
+    display($("snSmile"), !shock);
+    display($("snGasp"), shock);
+  }
+  function setWindowWidth(w) {
+    W1.w = w;
+    $("w1Shadow").setAttribute("width", w);
+    $("w1Clip").setAttribute("width", w);
+    $("w1Frame").setAttribute("width", w);
+    $("w1Right").setAttribute("transform", "translate(" + w + " 0)");
+    $("snail").setAttribute("transform", "translate(" + (w / 2).toFixed(1) + " 178)");
+  }
+  function openWindow() { W1.open = true; W1.popFrom = T; W1.closing = -1; setWindowWidth(380); }
+  function closeWindow() {
+    if (!W1.open) return;
+    W1.open = false; W1.closing = T;
+    help.on = false; help.bubbleAt = -1;
+    if (drag === "edge") drag = null;
+  }
+  function startLoading() { if (!W1.open && load.at < 0 && W1.closing < 0) load.at = T; }
+
+  function typeNote() {
+    if (notes.queue.length) return;
+    if (notes.next >= NOTE_TEXT.length) { notes.lines = ["", ""]; notes.next = 0; }
+    var text = NOTE_TEXT[notes.next], when = T + 0.35;
+    for (var i = 0; i < text.length; i++) {
+      notes.queue.push({ at: when, line: notes.next, ch: text[i] });
+      when += 0.2 + 0.14 * ((i * 7919) % 10) / 10 + (text[i] === " " ? 0.12 : 0);
+    }
+    notes.next++;
+    notes.focusUntil = when + 1.2;
+  }
+  function replyInTerminal() {
+    if (term.state !== "waiting" || term.queue.length) return;
+    term.queue = [{ at: T + 0.4, ch: "o" }, { at: T + 0.7, ch: "k" }, { at: T + 1.2, ch: "\n" }];
+    term.focusUntil = T + 1.4;
+  }
+  function finishTerminal() {
+    term.state = "waiting";
+    crab.at = T; crab.off = -1;
+    worms.scareAt = T;
+  }
+  function sendReply() {
+    term.state = "working";
+    term.typed = "";
+    term.files = 3;
+    term.startedAt = T;
+    term.doneAt = T + (pilot.on ? 600 : 8);
+    crab.off = T;
+    setText($("termPrompt"), "> ok");
+  }
+
+  // Press and release act on whatever is under the cursor, for the mouse, the finger and the script alike.
+  function press() {
+    sim.down = true;
+    var z = zone;
+    if (help.on && z !== "help") {
+      help.on = false;
+      if (z === "snail") help.bubbleAt = T;
+      return;
+    }
+    if (z === "icon") startLoading();
+    else if (z === "help") { help.on = !help.on; }
+    else if (z === "close") closeWindow();
+    else if (z === "snail") snail.pokeAt = T;
+    else if (z === "edge") { drag = "edge"; }
+    else if (z === "ground") { var g = toLocal(groundIsle, ptr.x, ptr.y); bite(groundIsle, g.x, g.y); zone = ""; }
+    else if (z === "notes") typeNote();
+    else if (z === "term") replyInTerminal();
+    else if (z === "file" && file.backAt < 0) {
+      var p = toLocal("file", ptr.x, ptr.y);
+      drag = "file"; file.held = true; file.grabX = p.x - file.x; file.grabY = p.y - file.y;
+    }
+  }
+  function release() {
+    sim.down = false;
+    if (drag === "file") {
+      file.held = false; file.backAt = T; file.backX = file.x; file.backY = file.y;
+      folder.calmAt = T + 0.7;
+    }
+    if (drag === "edge") snail.shockUntil = T + 0.5;
+    drag = null;
+  }
+
+  // ---- the ground. Every click bites a round hole out of an island. A hole is a black circle in the island's mask.
+  var HOLE = 46;
+  var START_HOLES = { isleA: [{ x: 345, y: 4, r: 52 }], isleB: [] };
+  var isles = {
+    isleA: { letter: "A", holes: START_HOLES.isleA.slice(), water: 150 },
+    isleB: { letter: "B", holes: [], water: 60 }
+  };
+  var boom = { at: -1, chunks: [] };
+  var rebuildTimer = 0;
+
+  function drawHoles(id) {
+    var isle = isles[id], list = $("holesList" + isle.letter), rims = $("rims" + isle.letter);
+    while (list.firstChild) list.removeChild(list.firstChild);
+    while (rims.firstChild) rims.removeChild(rims.firstChild);
+    isle.holes.forEach(function (h) { el("circle", { cx: h.x, cy: h.y, r: h.r }, list); });
+    isle.holes.forEach(function (h) { el("circle", { cx: h.x, cy: h.y, r: h.r, stroke: "#84492B", "stroke-width": 24 }, rims); });
+    isle.holes.forEach(function (h) { el("circle", { cx: h.x, cy: h.y, r: h.r, stroke: "#141414", "stroke-width": 12 }, rims); });
+  }
+  function inHole(id, x, y) {
+    return isles[id].holes.some(function (h) { return Math.hypot(x - h.x, y - h.y) < h.r; });
+  }
+  // How far below the grass the ground now is at this x. Past the water line, there is only the sea.
+  function groundAt(id, x) {
+    var isle = isles[id], y = 0, changed = true, guard = 0;
+    while (changed && guard++ < 30) {
+      changed = false;
+      for (var i = 0; i < isle.holes.length; i++) {
+        var h = isle.holes[i], dx = Math.abs(x - h.x);
+        if (dx >= h.r) continue;
+        var half = Math.sqrt(h.r * h.r - dx * dx);
+        if (y > h.y - half - 3 && y < h.y + half) { y = h.y + half; changed = true; }
+      }
+    }
+    return y > isle.water - 14 ? isle.water + 46 : y;
+  }
+  function settleWorms() {
+    worms.list.forEach(function (w) {
+      var g = groundAt("isleA", w.x);
+      if (Math.abs(g - w.g) < 0.5) return;
+      // A worm that lost its ground hops, then lands where the ground now is. After a rebuild it jumps back up.
+      w.vy = g > w.y ? -330 : -Math.sqrt(2 * 1500 * (w.y - g + 46));
+      w.g = g;
+      w.moving = true;
+    });
+  }
+  function bite(id, x, y) {
+    var isle = isles[id];
+    if (isle.holes.length >= 14) isle.holes.splice(START_HOLES[id].length, 1);
+    isle.holes.push({ x: Math.round(x), y: Math.round(y), r: HOLE });
+    drawHoles(id);
+    if (id === "isleA") settleWorms();
+    startBoom(id, x, y);
+    $("rebuild").hidden = false;
+    clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(function () { rebuild(); wake(); }, 25000);
+  }
+  function bitten() {
+    return isles.isleA.holes.length > START_HOLES.isleA.length || isles.isleB.holes.length > 0;
+  }
+  function rebuild() {
+    clearTimeout(rebuildTimer);
+    if (!bitten()) return;
+    for (var id in isles) { isles[id].holes = START_HOLES[id].slice(); drawHoles(id); }
+    settleWorms();
+    $("rebuild").hidden = true;
+  }
+
+  // A short, flat, cartoon burst with a few clods of earth.
+  var STAR = (function () {
+    var pts = [];
+    for (var i = 0; i < 20; i++) {
+      var r = i % 2 ? 0.58 : 1, a = (i / 20) * TAU;
+      pts.push((r * Math.cos(a)).toFixed(3) + "," + (r * Math.sin(a)).toFixed(3));
+    }
+    return pts.join(" ");
+  })();
+  function startBoom(id, x, y) {
+    var fx = $("fx");
+    while (fx.firstChild) fx.removeChild(fx.firstChild);
+    $(id).appendChild(fx);
+    boom.at = T; boom.x = x; boom.y = y;
+    boom.outer = el("polygon", { points: STAR, fill: "#F4B63F", stroke: "#141414", "stroke-width": 0.09, "stroke-linejoin": "round" }, fx);
+    boom.inner = el("polygon", { points: STAR, fill: "#FFF8EA" }, fx);
+    boom.chunks = [];
+    for (var i = 0; i < 6; i++) {
+      var a = -Math.PI / 2 + (i - 2.5) * 0.42, v = 300 + ((i * 53) % 5) * 34;
+      boom.chunks.push({
+        node: el("circle", { r: 6 + (i % 3) * 2, fill: "#A0623E", stroke: "#141414", "stroke-width": 3.5 }, fx),
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v
+      });
+    }
+  }
+  function drawBoom() {
+    if (boom.at < 0) return false;
+    var t = T - boom.at, u = t / 0.3;
+    var size = HOLE * (0.35 + 1.15 * (1 - Math.pow(1 - Math.min(1, u), 3)));
+    var seen = u < 1 ? "inline" : "none";
+    boom.outer.setAttribute("display", seen);
+    boom.inner.setAttribute("display", seen);
+    boom.outer.setAttribute("transform", "translate(" + boom.x.toFixed(1) + " " + boom.y.toFixed(1) + ") rotate(" + (u * 20).toFixed(1) + ") scale(" + size.toFixed(1) + ")");
+    boom.inner.setAttribute("transform", "translate(" + boom.x.toFixed(1) + " " + boom.y.toFixed(1) + ") rotate(" + (9 - u * 14).toFixed(1) + ") scale(" + (size * 0.55).toFixed(1) + ")");
+    boom.chunks.forEach(function (c) {
+      c.node.setAttribute("cx", (boom.x + c.vx * t).toFixed(1));
+      c.node.setAttribute("cy", (boom.y - 10 + c.vy * t + 520 * t * t).toFixed(1));
+      c.node.setAttribute("opacity", t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.2).toFixed(2));
+    });
+    if (t > 0.75) {
+      boom.at = -1;
+      var fx = $("fx");
+      while (fx.firstChild) fx.removeChild(fx.firstChild);
+    }
+    return true;
+  }
+
+  // ---- the worms. Swap the drawing between the "worms" markers in the markup; this code only needs ".pupil" circles.
+  var worms = { list: [], scareAt: -1, lastX: -1, lastY: -1 };
+  function setupWorms() {
+    ["worm1", "worm2"].forEach(function (id) {
+      var node = $(id);
+      if (!node) return;
+      var pupils = node.querySelectorAll(".pupil");
+      var cx = 0, cy = 0;
+      for (var i = 0; i < pupils.length; i++) {
+        // a pupil sits inside the worm's own offset group, so read where it really is
+        var box = pupils[i].getBBox(), ctm = pupils[i].getCTM(), own = node.getCTM();
+        var m = own.inverse().multiply(ctm);
+        cx += (m.a * (box.x + box.width / 2) + m.c * (box.y + box.height / 2) + m.e) / pupils.length;
+        cy += (m.b * (box.x + box.width / 2) + m.d * (box.y + box.height / 2) + m.f) / pupils.length;
+      }
+      worms.list.push({ id: id, fall: $(id + "Fall"), pupils: pupils, cx: cx, cy: cy, reach: 4, x: 0, y: 0, g: 0, vy: 0, moving: false });
+    });
+  }
+  function drawWorms(dt) {
+    var busy = false, i, w;
+    for (i = 0; i < worms.list.length; i++) {
+      w = worms.list[i];
+      if (!w.moving) continue;
+      busy = true;
+      w.vy += 1500 * dt;
+      w.y += w.vy * dt;
+      if (w.vy > 0 && w.y >= w.g) { w.y = w.g; w.moving = false; }
+      w.fall.setAttribute("transform", "translate(0 " + w.y.toFixed(1) + ")");
+      worms.lastX = -1;
+    }
+    if (worms.lastX !== ptr.x || worms.lastY !== ptr.y) {
+      worms.lastX = ptr.x; worms.lastY = ptr.y;
+      for (i = 0; i < worms.list.length; i++) {
+        w = worms.list[i];
+        var head = toStage(w.id, w.cx, w.cy + w.y);
+        var dx = ptr.x - head.x, dy = ptr.y - head.y;
+        var dist = Math.hypot(dx, dy) || 1;
+        var reach = w.reach * Math.min(1, dist / 90);
+        var move = "translate(" + ((dx / dist) * reach).toFixed(2) + " " + ((dy / dist) * reach).toFixed(2) + ")";
+        for (var j = 0; j < w.pupils.length; j++) w.pupils[j].setAttribute("transform", move);
+      }
+    }
+    // The timid one jumps and shivers when the crab drops in.
+    var hop = $("wormHop");
+    if (hop) {
+      var t = worms.scareAt < 0 ? 9 : T - worms.scareAt;
+      if (t < 1.1) {
+        busy = true;
+        var up = t < 0.36 ? -46 * Math.sin((t / 0.36) * Math.PI) : 0;
+        var shiver = t >= 0.36 ? 2.6 * Math.sin(t * 70) * (1 - (t - 0.36) / 0.74) : 0;
+        hop.setAttribute("transform", "translate(" + shiver.toFixed(2) + " " + up.toFixed(2) + ")");
+      } else if (worms.scareAt >= 0) {
+        hop.removeAttribute("transform");
+        worms.scareAt = -1;
+      }
+    }
+    return busy;
+  }
+
+  var charW = 16.8;
+  function updateWorld(dt) {
+    var active = false;
+
+    if (autoLoadAt >= 0) {
+      active = true;
+      if (T >= autoLoadAt) { autoLoadAt = -1; startLoading(); }
+    }
+
+    // snail icon and its slow loading bar
+    if (load.at >= 0) {
+      active = true;
+      var lt = T - load.at;
+      var amount = lt < 0.6 ? 0.18 * (lt / 0.6) : lt < 2.0 ? 0.18 + 0.06 * ((lt - 0.6) / 1.4) : Math.min(1, 0.24 + 0.76 * ((lt - 2.0) / 0.17));
+      display($("loadBar"), true);
+      $("loadFill").setAttribute("width", Math.max(6, 132 * amount).toFixed(1));
+      if (lt >= 2.3) { load.at = -1; display($("loadBar"), false); openWindow(); }
+    }
+    var iconDown = sim.down && zone === "icon" ? 0.87 : 1;
+    if (W1.iconScale !== iconDown) { W1.iconScale = iconDown; $("iconBody").setAttribute("transform", "scale(" + iconDown + ")"); }
+
+    // snail window popping in and out
+    var pop = W1.pop;
+    if (W1.open) {
+      pop = popIn(T - W1.popFrom, 0.27);
+      if (T - W1.popFrom < 0.7) active = true;
+    } else if (W1.closing >= 0) {
+      pop = Math.max(0, 1 - (T - W1.closing) / 0.12);
+      active = true;
+      if (pop === 0) W1.closing = -1;
+    } else pop = 0;
+    if (pop !== W1.pop || !W1.drawn) {
+      W1.pop = pop; W1.drawn = true;
+      display($("win1Pop"), pop > 0);
+      $("win1Pop").setAttribute("transform", "translate(" + W1.w / 2 + " 165) scale(" + pop.toFixed(3) + ") translate(" + -W1.w / 2 + " -165)");
+    }
+
+    // dragging the right edge: the window follows the mouse and the snail stretches with it
+    if (drag === "edge") {
+      active = true;
+      var local = toLocal("win1", ptr.x, ptr.y);
+      var w = Math.round(Math.max(W1.min, Math.min(layout.maxW, local.x)));
+      if (w !== W1.w) setWindowWidth(w);
+    }
+    var shock = drag === "edge" || T < snail.shockUntil;
+    if (shock) active = true;
+    if (W1.open) {
+      var sx = W1.w / 380;
+      var wob = Math.sin(T * 6.7) * 4;
+      drawSnail(sx, shock, wob);
+      var poke = snail.pokeAt < 0 ? 0 : Math.max(0, 1 - Math.abs((T - snail.pokeAt) / 0.07 - 1));
+      if (snail.pokeAt >= 0 && T - snail.pokeAt > 0.14) snail.pokeAt = -1;
+      $("snailSquash").setAttribute("transform", "scale(" + (1 + 0.05 * poke).toFixed(3) + " " + (1 - 0.09 * poke).toFixed(3) + ")");
+    }
+
+    // help button and the answer bubble
+    if (help.drawn !== help.on) {
+      help.drawn = help.on;
+      $("helpFace").setAttribute("fill", help.on ? "#141414" : "#FFF8EA");
+      $("helpMark").setAttribute("fill", help.on ? "#FFF8EA" : "#141414");
+    }
+    if (help.bubbleAt >= 0) {
+      active = true;
+      var bt = T - help.bubbleAt;
+      display($("bubble"), bt < 2.2);
+      $("bubblePop").setAttribute("transform", "scale(" + (bt > 2.05 ? Math.max(0, (2.2 - bt) / 0.15) : popIn(bt, 0.15)).toFixed(3) + ")");
+      if (bt >= 2.2) help.bubbleAt = -1;
+    } else if (help.bubbleDrawn !== false) { help.bubbleDrawn = false; display($("bubble"), false); }
+    if (help.bubbleAt >= 0) help.bubbleDrawn = true;
+
+    // notes: the text types itself, and every key makes the beam hop
+    while (notes.queue.length && T >= notes.queue[0].at) {
+      var key = notes.queue.shift();
+      notes.lines[key.line] += key.ch;
+      if (kind === "ibeam") keyHop();
+    }
+    if (notes.queue.length || T < notes.focusUntil) active = true;
+    setText($("note2"), notes.lines[0]);
+    setText($("note3"), notes.lines[1]);
+    var caretOn = T < notes.focusUntil && (notes.queue.length > 0 || (T * 2) % 1 < 0.6);
+    display($("noteCaret"), caretOn);
+    if (caretOn) {
+      var row = notes.lines[1] ? 1 : 0;
+      $("noteCaret").setAttribute("x", (32 + notes.lines[row].length * 24 * (charW / 16.8)).toFixed(1));
+      $("noteCaret").setAttribute("y", 100 + row * 62);
+    }
+
+    // the file follows the cursor, the folder refuses it
+    if (drag === "file") {
+      active = true;
+      var fp = toLocal("file", ptr.x, ptr.y);
+      file.x += (fp.x - file.grabX - file.x) * Math.min(1, dt * 16);
+      file.y += (fp.y - file.grabY - file.y) * Math.min(1, dt * 16);
+      var here = toStage("file", file.x, file.y), at = toLocal("folder", ptr.x, ptr.y), fileAt = toLocal("folder", here.x, here.y);
+      var dodgeX = layout.dodgeX, dodgeY = layout.dodgeY;
+      var dCur = Math.hypot(at.x - dodgeX * folder.dodge, at.y - dodgeY * folder.dodge - 10);
+      var dHome = Math.hypot(at.x, at.y - 10);
+      var was = folder.near;
+      folder.near = dHome < 105 || dCur < 100;
+      folder.wary = Math.hypot(fileAt.x, fileAt.y) < 330;
+      if (folder.near && !was) folder.nearAt = T;
+    } else if (file.backAt >= 0) {
+      active = true;
+      var u = Math.min(1, (T - file.backAt) / 0.27), ease = 1 - Math.pow(1 - u, 3);
+      file.x = file.backX * (1 - ease); file.y = file.backY * (1 - ease);
+      if (u >= 1) file.backAt = -1;
+    }
+    if (drag !== "file" && folder.calmAt >= 0 && T >= folder.calmAt) { folder.near = false; folder.wary = false; folder.calmAt = -1; }
+    if (drag !== "file" && folder.calmAt < 0) { folder.near = false; folder.wary = false; }
+    var goal = folder.near || (folder.calmAt >= 0 && folder.dodge > 0.5) ? 1 : 0;
+    if (folder.dodge !== goal) {
+      active = true;
+      folder.dodge += (goal - folder.dodge) * Math.min(1, dt * 9);
+      if (Math.abs(goal - folder.dodge) < 0.004) folder.dodge = goal;
+    }
+    var shake = folder.near ? 11 * Math.sin(((T - folder.nearAt) / 0.25) * TAU) : 0;
+    $("fileMove").setAttribute("transform", "translate(" + file.x.toFixed(1) + " " + file.y.toFixed(1) + ") rotate(" + (file.held ? -5 : 0) + ")");
+    $("folderMove").setAttribute("transform", "translate(" + (layout.dodgeX * folder.dodge).toFixed(1) + " " + (layout.dodgeY * folder.dodge).toFixed(1) + ")");
+    $("folderBody").setAttribute("transform", "rotate(" + shake.toFixed(2) + " 0 50)");
+    var angry = folder.near || folder.dodge > 0.5;
+    display($("folderFace"), folder.wary || angry);
+    display($("folderAngry"), angry);
+    display($("folderCalm"), !angry);
+
+    // terminal: working, then done and waiting for an answer
+    if (term.state === "working") {
+      active = true;
+      term.files = Math.min(14, 3 + Math.floor((T - (term.startedAt || 0)) / 0.6));
+      if (T >= term.doneAt) finishTerminal();
+    }
+    while (term.queue.length && T >= term.queue[0].at) {
+      var tk = term.queue.shift();
+      if (kind === "ibeam") keyHop();
+      if (tk.ch === "\n") sendReply(); else term.typed += tk.ch;
+    }
+    if (term.queue.length) active = true;
+    var working = term.state === "working";
+    display($("termStar"), working);
+    display($("termDot"), !working);
+    if (working) {
+      $("termStar").setAttribute("transform", "translate(40 115) rotate(" + Math.floor(T / 0.12) * 30 + ") scale(" + (0.8 + 0.25 * Math.abs(Math.sin(T * 4.3))).toFixed(2) + ")");
+    }
+    setText($("termStatus"), working ? "Working\u2026" : "Done. 14 files changed.");
+    $("termStatus").setAttribute("fill", working ? "#D97757" : "#E8E6E1");
+    setText($("termSub"), working ? term.files + " files changed" : "Your turn.");
+    $("termSub").setAttribute("fill", working ? "#8B8F99" : "#D97757");
+    $("termSub").setAttribute("font-weight", working ? 400 : 700);
+    $("termRules").setAttribute("stroke", working ? "#8B8F99" : "#D97757");
+    setText($("termInput"), "> " + term.typed);
+    $("termCaret").setAttribute("x", (30 + (2 + term.typed.length) * charW).toFixed(1));
+    display($("termCaret"), !running || (T * 1.2) % 1 < 0.6 || term.queue.length > 0);
+
+    // The crab on the cursor. Only one thing hangs on the tail: while the ring or the "?" is there,
+    // the crab steps aside, and it pops back when they go.
+    var aside = kind === "busy" || kind === "help";
+    if (aside !== crab.aside) { crab.aside = aside; crab.asideAt = T; }
+    var room = aside ? Math.max(0, 1 - (T - crab.asideAt) / 0.07) : popIn(T - crab.asideAt, 0.13);
+    if (crab.off >= 0) {
+      crabScale = Math.max(0, 1 - (T - crab.off) / 0.08);
+      if (crabScale === 0) { crab.off = -1; crab.at = -1; }
+      active = true;
+    } else if (crab.at >= 0) {
+      crabScale = popIn(T - crab.at, 0.13) * room;
+      if (T - crab.at < 0.4 || T - crab.asideAt < 0.4) active = true;
+    } else crabScale = 0;
+
+    if (drawBoom()) active = true;
+    return active;
+  }
+
+  function pickKind() {
+    if (drag === "edge") return "we";
+    if (drag === "file") return folder.near ? "no" : "arrow";
+    if (zone === "edge") return "we";
+    if (zone === "notes" || zone === "term") return "ibeam";
+    if (zone === "link") return "hand";
+    if (zone === "help" || help.on) return "help";
+    if (zone === "ground") return "cross";
+    if (load.at >= 0) return "busy";
+    return "arrow";
+  }
+
+  // ------------------------------------------------------------ what is under the cursor
+  var stageBox = null, groundIsle = "isleA";
+  function findZone() {
+    if (!stageBox) stageBox = stage.getBoundingClientRect();
+    var node = document.elementFromPoint(stageBox.left + ptr.x, stageBox.top + ptr.y);
+    if (!node || !hero.contains(node)) return "";
+    var marked = node.closest("[data-z]");
+    if (marked && marked.getAttribute("data-z") === "ground") {
+      // a mask does not stop hit testing, so holes are checked by hand
+      groundIsle = marked.parentNode.id;
+      var at = toLocal(groundIsle, ptr.x, ptr.y);
+      return inHole(groundIsle, at.x, at.y) ? "" : "ground";
+    }
+    if (marked) return marked.getAttribute("data-z");
+    return node.closest("a, button") ? "link" : "";
+  }
+
+  // ------------------------------------------------------------ the script that drives the cursor when no mouse does
+  var pilot = { on: false, step: 0, task: null, resumeAt: -1, queue: [] };
+  function ease(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function px(units) { return units * sceneScale; }
+
+  function moveTo(point, seconds) {
+    return function () {
+      var from = { x: ptr.x, y: ptr.y }, to = point(), t = 0;
+      return function (dt) {
+        t += dt;
+        var u = ease(Math.min(1, t / seconds));
+        ptr.x = from.x + (to.x - from.x) * u;
+        ptr.y = from.y + (to.y - from.y) * u;
+        return t >= seconds;
+      };
+    };
+  }
+  function circle(center, radius, seconds, turns) {
+    return function () {
+      var c = center(), r = radius(), t = 0;
+      var a0 = Math.atan2(ptr.y - c.y, ptr.x - c.x);
+      return function (dt) {
+        t += dt;
+        var u = Math.min(1, t / seconds), grow = Math.min(1, u * 5);
+        var from = Math.hypot(ptr.x - c.x, ptr.y - c.y);
+        var rr = from + (r - from) * grow;
+        ptr.x = c.x + rr * Math.cos(a0 + TAU * turns * u);
+        ptr.y = c.y + rr * Math.sin(a0 + TAU * turns * u);
+        return t >= seconds;
+      };
+    };
+  }
+  function wait(seconds) {
+    return function () { var t = 0; return function (dt) { t += dt; return t >= seconds; }; };
+  }
+  function until(test, limit) {
+    return function () { var t = 0; return function (dt) { t += dt; return test() || t >= limit; }; };
+  }
+  function act(fn) { return function () { return function () { fn(); return true; }; }; }
+  function click() { return [act(press), wait(0.09), act(release)]; }
+  function offset(point, dx, dy) {
+    return function () { var p = point(); return { x: p.x + px(dx), y: p.y + px(dy) }; };
+  }
+  var spot = {
+    icon: function () { return toStage("snailIcon", 8, 8); },
+    help: function () { return toStage("win1", W1.w - 76, 24); },
+    close: function () { return toStage("win1", W1.w - 25, 22); },
+    snail: function () { return toStage("win1", W1.w / 2 - 18, 215); },
+    edge: function () { return toStage("win1", W1.w + 1, 200); },
+    notes: function () { return toStage("win2", 400, 190); },
+    file: function () { return toStage("file", 8, 6); },
+    folder: function () { return toStage("folder", 0, 10); },
+    aside: function () { return toStage("staticCursor", 0, 0); },   // a free patch of wallpaper, where the crab shows best
+    prompt: function () { return toStage("win3", 330, 262); },
+    rest: function () { return toStage("staticCursor", 0, 0); },
+    ground: function () { var w = worms.list[1] || { x: 300 }; return toStage("isleA", w.x + 6, 14); }
+  };
+  function edgeAt(width) {
+    return function () { var p = toStage("win1", width(), 200); return p; };
+  }
+
+  // Each part looks at the desktop first, so the loop can restart from any state the visitor left behind.
+  function buildLoop() {
+    var maxW = layout.maxW;
+    var wide = function () { return maxW + 1; };
+    var mid = function () { return 380 + (maxW - 380) * 0.45; };
+    var parts = [];
+
+    parts.push(function () {
+      if (W1.open) return [];
+      return [moveTo(spot.icon, 0.6), wait(0.1)].concat(click(), [wait(0.08)], click(), [
+        wait(0.25),
+        moveTo(offset(spot.icon, 150, -10), 0.2), moveTo(offset(spot.icon, -90, 16), 0.2), moveTo(offset(spot.icon, 150, -10), 0.2),
+        wait(0.2),
+        circle(offset(spot.icon, 80, 0), function () { return px(80); }, 0.7, 1.5),
+        until(function () { return W1.open; }, 2.5), wait(0.45)
+      ]);
+    });
+    parts.push(function () {
+      if (!W1.open) return [];
+      return [moveTo(spot.help, 0.45), wait(0.12)].concat(click(), [
+        wait(0.1), moveTo(spot.snail, 0.5), wait(0.75)
+      ], click(), [wait(0.8)]);
+    });
+    parts.push(function () {
+      if (!W1.open) return [];
+      var out = W1.w < (380 + maxW) / 2;
+      var far = out ? wide : function () { return 380; };
+      return [
+        moveTo(spot.edge, 0.4), wait(0.2), act(press),
+        moveTo(edgeAt(far), 0.3), moveTo(edgeAt(mid), 0.23), moveTo(edgeAt(far), 0.23),
+        wait(0.45), act(release), wait(0.35)
+      ];
+    });
+    parts.push(function () {
+      if (!layout.notes) return [];
+      return [moveTo(spot.notes, 0.6), wait(0.2)].concat(click(), [
+        until(function () { return notes.queue.length === 0; }, 4), wait(0.5)
+      ]);
+    });
+    parts.push(function () {
+      return [
+        moveTo(spot.file, 0.55), wait(0.15), act(press), wait(0.1),
+        moveTo(spot.folder, 0.6), wait(0.15),
+        circle(spot.folder, function () { return px(46); }, 0.6, 1),
+        moveTo(offset(spot.folder, -70, 0), 0.2), moveTo(offset(spot.folder, 60, 0), 0.2), moveTo(spot.folder, 0.17),
+        wait(0.25), act(release), wait(0.45)
+      ];
+    });
+    parts.push(function () {
+      return [
+        moveTo(spot.aside, 0.5),
+        act(function () { if (term.state === "working") term.doneAt = T; }),
+        wait(0.7),
+        moveTo(offset(spot.aside, 45, -20), 0.2), moveTo(offset(spot.aside, -35, 14), 0.2),
+        circle(offset(spot.aside, 0, -10), function () { return px(40); }, 0.7, 1),
+        moveTo(spot.aside, 0.25),
+        wait(0.3),
+        moveTo(spot.prompt, 0.8), wait(0.25)
+      ].concat(click(), [
+        until(function () { return term.state === "working"; }, 3), wait(0.9)
+      ]);
+    });
+    parts.push(function () {
+      // one bite out of the ground, right under the timid worm
+      return [moveTo(spot.ground, 0.7), wait(0.45)].concat(click(), [wait(1.3)]);
+    });
+    parts.push(function () {
+      if (!W1.open) return [];
+      return [moveTo(spot.close, 0.7), wait(0.12)].concat(click(), [moveTo(spot.rest, 0.5), wait(0.3)]);
+    });
+    parts.push(function () {
+      return [act(rebuild), wait(0.4)];
+    });
+    return parts;
+  }
+  var loop = null;
+  function pilotUpdate(dt) {
+    if (!pilot.on) {
+      if (pilot.resumeAt >= 0 && T >= pilot.resumeAt) startPilot();
+      else return;
+    }
+    while (true) {
+      if (!pilot.task) {
+        if (!pilot.queue.length) {
+          if (!loop) loop = buildLoop();
+          pilot.queue = loop[pilot.step % loop.length]();
+          pilot.step++;
+          if (!pilot.queue.length) { if (pilot.step % loop.length === 0) return; continue; }
+        }
+        pilot.task = pilot.queue.shift()();
+      }
+      if (!pilot.task(dt)) return;
+      pilot.task = null;
+      dt = 0;
+    }
+  }
+  function startPilot() {
+    pilot.on = true; pilot.resumeAt = -1; pilot.task = null; pilot.queue = [];
+    if (pilot.step > 0) pilot.step--;         // do the interrupted part again
+    if (term.state === "working") term.doneAt = T + 600;
+    layer.style.opacity = 1;
+    wake();
+  }
+  function stopPilot() {
+    if (pilot.on) {
+      pilot.on = false; pilot.task = null; pilot.queue = [];
+      if (sim.down) release();
+      if (term.state === "working") term.doneAt = Math.min(term.doneAt, T + 7);
+    }
+    pilot.resumeAt = -1;
+  }
+
+  // ------------------------------------------------------------ the frame loop
+  var running = false, rafId = 0, last = 0, acc = 0, idle = 0;
+  var visible = true, inside = false, lastX = 0, lastY = 0;
+  var tapMove = null;          // a finger tap sends the cursor there and clicks
+
+  function frameStep(now) {
+    rafId = 0;
+    var dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    T += dt;
+
+    pilotUpdate(dt);
+    if (tapMove && tapMove(dt)) tapMove = null;
+
+    var moved = ptr.x !== lastX || ptr.y !== lastY;
+    if (moved) zone = findZone();
+    var next = pickKind();
+    if (next !== kind) { kind = next; if (kind !== "ibeam") { sim.hopX.value = sim.hopY.value = sim.hopX.v = sim.hopY.v = 0; } }
+
+    // Step the physics at 240 Hz along the straight line the pointer travelled this frame.
+    acc += dt;
+    var steps = Math.min(24, Math.floor(acc / H));
+    acc = steps === 24 ? 0 : acc - steps * H;
+    var fromX = sim.px, fromY = sim.py, toX = ptr.x / zoom, toY = ptr.y / zoom;
+    for (var i = 1; i <= steps; i++) simTick(fromX + ((toX - fromX) * i) / steps, fromY + ((toY - fromY) * i) / steps);
+
+    var active = updateWorld(dt);
+    if (drawWorms(dt)) active = true;
+    drawCursor();
+
+    lastX = ptr.x; lastY = ptr.y;
+    idle = moved || active || sim.down || pilot.on || tapMove || pilot.resumeAt >= 0 ? 0 : idle + dt;
+    if (idle < 3.5 && visible && !document.hidden && (inside || pilot.on || tapMove || pilot.resumeAt >= 0)) {
+      rafId = requestAnimationFrame(frameStep);
+    } else {
+      running = false;
+      updateWorld(0);
+    }
+  }
+  function wake() {
+    idle = 0;
+    if (running || !visible || document.hidden) return;
+    running = true;
+    last = performance.now();
+    rafId = requestAnimationFrame(frameStep);
+  }
+  function placeSim() {
+    sim.px = ptr.x / zoom; sim.py = ptr.y / zoom;
+    sim.tail.init = false; sim.below.init = false;
+    sim.tail.vx = sim.tail.vy = sim.below.vx = sim.below.vy = 0;
+  }
+
+  // ------------------------------------------------------------ mouse
+  var mouseSeen = false;
+  function overDesktop(e) {
+    var box = stage.getBoundingClientRect();
+    stageBox = box;
+    if (e.clientY < box.top || e.clientY > box.bottom || e.clientX < box.left || e.clientX > box.right) return false;
+    return hero.contains(e.target);
+  }
+  function onMouseMove(e) {
+    if (e.pointerType === "touch") return;
+    var on = drag ? true : overDesktop(e);
+    if (on && !mouseSeen) {
+      mouseSeen = true;
+      doc.className += " wc-mouse";
+      stopPilot();
+      // The first thing a visitor sees: the snail app starts loading, and the busy ring swings behind the arrow.
+      autoLoadAt = T + 0.5;
+      if (term.state === "working") term.doneAt = T + 8;
+    }
+    if (!mouseSeen) return;
+    if (on) {
+      var jump = !inside;
+      inside = true;
+      ptr.x = e.clientX - stageBox.left;
+      ptr.y = e.clientY - stageBox.top;
+      if (jump) { placeSim(); layer.style.opacity = 1; }
+      wake();
+    } else if (inside) {
+      inside = false;
+      layer.style.opacity = 0;
+    }
+  }
+  hero.addEventListener("pointermove", onMouseMove);
+  hero.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "touch" || e.button !== 0) return;
+    onMouseMove(e);
+    if (!inside) return;
+    zone = findZone();
+    if (zone !== "link") {
+      e.preventDefault();
+      try { hero.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+    }
+    press();
+    wake();
+  });
+  hero.addEventListener("pointerup", function (e) {
+    if (e.pointerType === "touch") return;
+    if (sim.down) { release(); wake(); }
+  });
+  hero.addEventListener("pointercancel", function (e) {
+    if (e.pointerType !== "touch" && sim.down) release();
+  });
+  hero.addEventListener("pointerleave", function (e) {
+    if (e.pointerType === "touch" || !mouseSeen || drag) return;
+    inside = false;
+    layer.style.opacity = 0;
+  });
+
+  // ------------------------------------------------------------ finger
+  // A touch on the cursor grabs it. A tap anywhere else sends the cursor there and clicks. Other touches scroll the page.
+  var touch = null;
+  function touchPoint(t) {
+    stageBox = stage.getBoundingClientRect();
+    return { x: t.clientX - stageBox.left, y: t.clientY - stageBox.top };
+  }
+  stage.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) { touch = null; return; }
+    var p = touchPoint(e.touches[0]);
+    var near = Math.hypot(p.x - ptr.x, p.y - (ptr.y + 12 * zoom)) < 30 * zoom;
+    touch = { id: e.touches[0].identifier, grab: near, x: p.x, y: p.y, at: performance.now(), dx: ptr.x - p.x, dy: ptr.y - p.y, moved: 0, t: 0 };
+    if (near) {
+      if (e.cancelable) e.preventDefault();
+      stopPilot();
+      tapMove = null;
+      inside = true;
+      zone = findZone();
+      if (zone === "edge" || zone === "file") press();
+      wake();
+    }
+  }, { passive: false });
+  stage.addEventListener("touchmove", function (e) {
+    if (!touch) return;
+    var p = touchPoint(e.touches[0]);
+    touch.moved = Math.max(touch.moved, Math.hypot(p.x - touch.x, p.y - touch.y));
+    if (!touch.grab) return;
+    if (e.cancelable) e.preventDefault();
+    // Keep the cursor where it was grabbed, but slide it out from under the finger if it started there.
+    var hide = Math.hypot(touch.dx, touch.dy) < 34;
+    var lift = hide ? Math.min(1, touch.moved / 40) : 0;
+    ptr.x = Math.max(0, Math.min(stageBox.width, p.x + touch.dx * (1 - lift)));
+    ptr.y = Math.max(0, Math.min(stageBox.height, p.y + touch.dy * (1 - lift) - 58 * lift));
+    wake();
+  }, { passive: false });
+  function touchEnd(e) {
+    if (!touch) return;
+    var t = touch;
+    touch = null;
+    if (t.grab) {
+      if (sim.down) release();
+      inside = false;
+      pilot.resumeAt = T + 2.5;
+      wake();
+    } else if (e.type === "touchend" && t.moved < 12 && performance.now() - t.at < 600) {
+      stopPilot();
+      var go = moveTo(function () { return { x: t.x, y: t.y }; }, 0.32)();
+      var stageNow = 0, clock = 0;
+      tapMove = function (dt) {
+        if (stageNow === 0) { if (go(dt)) { stageNow = 1; zone = findZone(); press(); } return false; }
+        clock += dt;
+        if (stageNow === 1 && clock > 0.1) { release(); stageNow = 2; }
+        return stageNow === 2;
+      };
+      pilot.resumeAt = T + 4.5;
+      wake();
+    }
+  }
+  stage.addEventListener("touchend", touchEnd);
+  stage.addEventListener("touchcancel", touchEnd);
+
+  // ------------------------------------------------------------ start
+  function start() {
+    setupWorms();
+    measure();
+    var promptText = $("termPrompt");
+    if (promptText.getComputedTextLength) {
+      var len = promptText.getComputedTextLength();
+      if (len > 0) charW = len / promptText.textContent.length;
+    }
+    // The live scene starts earlier in the story than the still one: nothing is open yet, the agent is still working.
+    notes.lines = ["", ""];
+    term.state = "working"; term.startedAt = 0; term.doneAt = 600;
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      // a finger needs a wider edge to land on
+      $("w1Edge").setAttribute("x", -28);
+      $("w1Edge").setAttribute("width", 62);
+    }
+    $("rebuild").addEventListener("click", function () { rebuild(); wake(); });
+    var rest = spot.rest();
+    ptr.x = rest.x; ptr.y = rest.y;
+    placeSim();
+    updateWorld(0);
+    drawCursor();
+    doc.className += " wc-ready";
+    measure();
+    layer.style.opacity = 0;
+
+    window.addEventListener("resize", function () {
+      measure(); stageBox = null;
+      if (file.held) release();
+      wake();
+    });
+    window.addEventListener("scroll", function () { stageBox = null; }, { passive: true });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) wake();
+      }, { threshold: 0.05 }).observe(stage);
+    }
+    // Give a mouse a moment to show up. If none does, the script takes the cursor.
+    setTimeout(function () {
+      if (!mouseSeen && !touch && !tapMove) { load.at = -1; startPilot(); }
+    }, 900);
+  }
+
+  try {
+    start();
+  } catch (err) {
+    // If anything fails, fall back to the still picture and give the real cursor back.
+    doc.className = doc.className.replace(/\bwc(-ready|-mouse)?\b/g, "");
+    if (window.console) console.error(err);
+  }
+  window.addEventListener("error", function () {
+    doc.className = doc.className.replace(/\bwc-mouse\b/g, "");
+  });
+})();
+</script>
+</body>
+</html>
