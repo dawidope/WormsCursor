@@ -341,7 +341,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
 .shapes { position: absolute; }
 .win {
   display: grid;
-  grid-template-columns: 5.5rem 1fr 2.25rem 3.25rem;
+  grid-template-columns: 5.5rem 1fr 1.5rem 4rem;
   background: var(--paper);
   color: var(--ink);
   border: 4px solid var(--ink);
@@ -360,7 +360,8 @@ code { font-family: var(--mono); font-size: 0.92em; }
 .z-nwse { border-right: 3px dashed #B9A988; }
 .z-nesw { grid-column: 3 / 5; border-left: 3px dashed #B9A988; }
 .z-we { grid-column: 4; border-bottom: 0; border-left: 4px solid var(--ink); gap: 0.8rem; }
-.z-we .lab { writing-mode: vertical-rl; padding: 0.45rem 0.1rem; }
+.z-we .lab { padding: 0.15rem 0.3rem; text-align: center; }
+.win.held .pane .z { min-height: 0; overflow: hidden; }
 .pane { grid-column: 1 / 4; display: grid; grid-template-columns: 1fr 1fr; }
 .pane .z { min-height: 7.25rem; padding: 0.5rem 0.5rem 2rem; border-top: 3px solid #E6D9BF; }
 .pane .z:nth-child(odd) { border-left: 3px solid #E6D9BF; }
@@ -397,7 +398,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
 }
 @media (max-width: 560px) {
   .tank { --u: 1.3px; }
-  .win { grid-template-columns: 5.25rem 1fr 2rem 3.25rem; box-shadow: 5px 6px 0 var(--ink); transform: rotate(-0.6deg); }
+  .win { grid-template-columns: 5.25rem 1fr 1.25rem 4rem; box-shadow: 5px 6px 0 var(--ink); transform: rotate(-0.6deg); }
   .edge { --u: 1.1px; min-height: 3.75rem; }
   .pane .z { gap: 0.45rem; min-height: 6.5rem; padding-left: 0.3rem; padding-right: 0.3rem; }
   .pane .z-move { min-height: 3.25rem; padding: 0.3rem 0.6rem; }
@@ -843,8 +844,8 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
         </div>
       </div>
       <!-- Every part of this window gets its own cursor. The script further down makes them live; without it they are a labelled set. -->
-      <p class="hint only-mouse">Move your mouse over the sunken window. Each part gives you the cursor it would in a real app.</p>
-      <p class="hint only-touch">Tap a part of the sunken window to see its cursor move, or slide a finger across it.</p>
+      <p class="hint only-mouse">Move your mouse over the sunken window. Each part gives you the cursor it would in a real app. Drag its edges, its corners or its title bar.</p>
+      <p class="hint only-touch">Tap a part of the sunken window to see its cursor move, or slide a finger across it. With a mouse you can drag its edges too.</p>
       <div class="tank" id="tank">
         <div class="win">
           <div class="z z-nwse edge" data-kind="nwse"><svg class="spec" viewBox="-17.8 -17.8 35.6 35.6" style="width:calc(35.6*var(--u))" aria-hidden="true"><g transform="rotate(45)"><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/><path fill="#fff" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/></g></svg><span class="lab">resize &#8598;</span></div>
@@ -860,7 +861,7 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
             <div class="z z-start" data-kind="busy"><svg class="prop tile" viewBox="-60 -60 120 120"><rect x="-55" y="-55" width="110" height="110" rx="24" fill="#EF6F6C" stroke="#141414" stroke-width="7"/><use href="#snSpiral" transform="scale(0.72)" fill="none" stroke="#FFF8EA" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="spec" viewBox="-33.6 -8.8 42.3 62.2" style="width:calc(42.3*var(--u))" aria-hidden="true"><g><circle r="3.84" fill="#fff" stroke="#000" stroke-width="1.4" opacity="1" cx="-11.74" cy="45.32"/><circle r="3.5279999999999996" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.9025" cx="-19.27" cy="47.47"/><circle r="3.2159999999999997" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.8049999999999999" cx="-26.12" cy="43.67"/><circle r="2.904" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.7075" cx="-28.27" cy="36.13"/><circle r="2.592" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.61" cx="-24.47" cy="29.28"/><circle r="2.28" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.5125" cx="-16.93" cy="27.13"/><circle r="1.9679999999999997" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.41500000000000004" cx="-10.08" cy="30.94"/><circle r="1.656" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.3175" cx="-7.93" cy="38.47"/></g><polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-45.00) scale(1.00)"/></svg><span class="lab">app-starting</span></div>
             <div class="z z-no" data-kind="no"><svg class="spec" viewBox="-15.2 -15.2 30.4 30.4" style="width:calc(30.4*var(--u))" aria-hidden="true"><g><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-width="6.128" d="M-8.869947463204053 -8.869947463204053L8.869947463204053 8.869947463204053"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(222,50,50)" stroke-width="3.328" d="M-8.869947463204053 -8.869947463204053L8.869947463204053 8.869947463204053"/><g transform="rotate(0.00)"><ellipse fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-width="6.128" rx="12.80" ry="12.80"/><ellipse fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(222,50,50)" stroke-width="3.328" rx="12.80" ry="12.80"/></g></g></svg><span class="lab">unavailable</span></div>
           </div>
-          <div class="z z-we edge" data-kind="we"><svg class="spec" viewBox="-16.8 -9.8 33.6 19.5" style="width:calc(33.6*var(--u))" aria-hidden="true"><g transform="rotate(0)"><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/><path fill="#fff" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/></g></svg><span class="lab">resize &#8596;</span></div>
+          <div class="z z-we edge" data-kind="we"><svg class="spec" viewBox="-16.8 -9.8 33.6 19.5" style="width:calc(33.6*var(--u))" aria-hidden="true"><g transform="rotate(0)"><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/><path fill="#fff" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/></g></svg><span class="lab">resize <br>&#8596;</span></div>
         </div>
         <div class="z z-arrow" data-kind="arrow"><svg class="spec" viewBox="-21.2 -6.9 31.4 32.9" style="width:calc(31.4*var(--u))" aria-hidden="true"><polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-60.00) scale(1.00)"/></svg><span class="lab">arrow</span></div>
         <div class="cursor-layer" id="demoLayer" aria-hidden="true"></div>
@@ -2294,6 +2295,7 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   function startDemo() {
     var tank = $("tank"), dl = $("demoLayer");
     if (!tank || !dl) return;
+    var win = tank.querySelector(".win"), pane = tank.querySelector(".pane");
     var zones = tank.querySelectorAll("[data-kind]");
     var dz = window.matchMedia("(max-width: 560px)").matches ? 1.7 : 2;
     var st = { sim: newSim(), ptr: { x: 0, y: 0 }, kind: "arrow", zoom: dz, shown: {}, crabScale: 0, tailSide: 1, tailPush: 0, cur: buildCursor(dl) };
@@ -2303,6 +2305,70 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
 
     var raf = 0, lastT = 0, accD = 0, idleD = 0, lx = 0, ly = 0;
     var on = false, seen = true, zoneEl = null, play = null, mouse = null, finger = null;
+
+    // ---- holding on: the edges, the corners and the title bar drag like a real window's, then spring back.
+    // The tank keeps its height meanwhile, so nothing below it moves.
+    var box = { x: spring(170, 12), y: spring(170, 12), w: spring(170, 12), h: spring(170, 12) };
+    var grip = null, loose = false, rest = null;
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function measureBox() {
+      if (rest) return;
+      var wr = win.getBoundingClientRect(), tr = tank.getBoundingClientRect();
+      rest = {
+        w: win.offsetWidth,
+        rows: getComputedStyle(pane).gridTemplateRows.split(" ").map(parseFloat),
+        left: clamp(wr.left - 8, 0, 120),
+        right: clamp(doc.clientWidth - wr.right - 14, 0, 110)
+      };
+      tank.style.height = tr.height + "px";
+      win.classList.add("held");
+    }
+    function renderBox() {
+      var total = 0, i;
+      for (i = 0; i < rest.rows.length; i++) total += rest.rows[i];
+      var k = Math.max(0.6, (total + box.h.value) / total);
+      win.style.width = (rest.w + box.w.value).toFixed(1) + "px";
+      win.style.marginLeft = box.x.value.toFixed(1) + "px";
+      win.style.marginTop = box.y.value.toFixed(1) + "px";
+      win.style.marginBottom = (-box.y.value - total * (k - 1)).toFixed(1) + "px";
+      pane.style.gridTemplateRows = rest.rows.map(function (h) { return (h * k).toFixed(1) + "px"; }).join(" ");
+    }
+    function restBox() {
+      loose = false; rest = null;
+      box.x.value = box.y.value = box.w.value = box.h.value = box.x.v = box.y.v = box.w.v = box.h.v = 0;
+      win.classList.remove("held");
+      win.style.width = win.style.marginLeft = win.style.marginTop = win.style.marginBottom = pane.style.gridTemplateRows = tank.style.height = "";
+    }
+    function dragBox(dx, dy) {
+      var k = grip.kind, g = grip;
+      if (k === "we" || k === "nesw") box.w.value = clamp(g.w + dx, -120, rest.right);
+      if (k === "nwse") { box.x.value = clamp(g.bx + dx, -rest.left, 120); box.w.value = g.w + g.bx - box.x.value; }
+      if (k === "move") { box.x.value = clamp(g.bx + dx, -rest.left, rest.right); box.y.value = clamp(g.by + dy, -20, 60); }
+      if (k !== "we" && k !== "move") { box.y.value = clamp(g.by + dy, -20, 70); box.h.value = g.h + g.by - box.y.value; }
+      renderBox();
+    }
+    function springBox(dt) {
+      var still = true;
+      for (var n = Math.ceil(dt / H); n > 0; n--) for (var key in box) box[key].step(0, dt / Math.ceil(dt / H));
+      for (var key2 in box) if (Math.abs(box[key2].value) > 0.4 || Math.abs(box[key2].v) > 5) still = false;
+      if (still) restBox(); else renderBox();
+    }
+    function letGo() {
+      if (!grip) return;
+      try { tank.releasePointerCapture(grip.id); } catch (err) { /* already gone */ }
+      grip = null;
+      loose = true;
+      inCtx(function () { sim.down = false; });
+      wakeDemo();
+    }
+    // The app stretches these cursors only with speed along their own axis, and the parts here are narrow.
+    // So on the way into one, the page gives its spring one push: the wobble the app shows when a fast move stops.
+    function cue(k) {
+      inCtx(function () {
+        var s = k === "move" ? [sim.we, sim.ns] : TAFFY[k] ? [sim[TAFFY[k][0]]] : [];
+        for (var i = 0; i < s.length; i++) if (s[i].value < 0.2 && s[i].v < 6) s[i].v = 6;
+      });
+    }
 
     function inCtx(fn) {
       var theirs = grab();
@@ -2331,6 +2397,7 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       wakeDemo();
     }
     function hide() {
+      letGo();
       on = false; play = null; mouse = null; finger = null;
       dl.style.opacity = 0;
       setZone(null);
@@ -2380,8 +2447,10 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
         lx = ptr.x; ly = ptr.y;
         return did;
       });
-      idleD = moved || play ? 0 : idleD + dt;
-      if (on && seen && !document.hidden && idleD < 2.5) {
+      if (loose) springBox(dt);
+      idleD = moved || play || grip ? 0 : idleD + dt;
+      if (rest && !grip && (!seen || document.hidden)) restBox();
+      if (((on && idleD < 2.5) || loose) && seen && !document.hidden) {
         raf = requestAnimationFrame(stepDemo);
       } else if (!mouse) {
         hide();                 // a played or touched cursor goes away again; under a mouse it stays where it is
@@ -2397,10 +2466,18 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     // mouse: the part under the pointer decides the cursor, as it would in a real window
     function mouseAt(x, y, z) {
       var tr = tank.getBoundingClientRect();
+      if (grip) {
+        // a held edge keeps its cursor wherever the mouse goes; the drawn cursor stops at the tank's rim
+        mouse = { x: x, y: y };
+        dragBox(x - grip.x, y - grip.y);
+        showAt(clamp(x - tr.left, 0, tr.width), clamp(y - tr.top, 0, tr.height), grip.z, false);
+        return;
+      }
       if (x < tr.left || x > tr.right || y < tr.top || y > tr.bottom) { hide(); return; }
       play = null; finger = null;
       mouse = { x: x, y: y };
       tank.classList.add("live");
+      if (z && z !== zoneEl) cue(z.getAttribute("data-kind"));
       showAt(x - tr.left, y - tr.top, z, !on);
     }
     tank.addEventListener("pointermove", function (e) {
@@ -2413,9 +2490,9 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
         showAt(e.clientX - tr.left, e.clientY - tr.top - 44, zoneAt(e.clientX, e.clientY) || zoneEl, false);
         return;
       }
-      mouseAt(e.clientX, e.clientY, zoneAt(e.clientX, e.clientY));
+      mouseAt(e.clientX, e.clientY, grip ? grip.z : zoneAt(e.clientX, e.clientY));
     });
-    tank.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") hide(); });
+    tank.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch" && !grip) hide(); });
     tank.addEventListener("pointerdown", function (e) {
       if (e.pointerType === "touch") {
         var z = zoneAt(e.clientX, e.clientY);
@@ -2425,23 +2502,37 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
         finger = { id: e.pointerId, x: e.clientX, y: e.clientY };
         playZone(z);
       } else if (e.button === 0 && on) {
+        var held = zoneEl ? zoneEl.getAttribute("data-kind") : "";
+        if (held === "move" || TAFFY[held]) {
+          e.preventDefault();
+          try { tank.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+          measureBox();
+          loose = false;
+          grip = { id: e.pointerId, kind: held, z: zoneEl, x: e.clientX, y: e.clientY, bx: box.x.value, by: box.y.value, w: box.w.value, h: box.h.value };
+          for (var key in box) box[key].v = 0;
+        }
         inCtx(function () { sim.down = true; });
         wakeDemo();
       }
     });
     function lift(e) {
       if (e.pointerType === "touch") { finger = null; wakeDemo(); return; }
+      var was = grip;
+      letGo();
       inCtx(function () { sim.down = false; });
+      // the window is on its way back, so look again at what is under the mouse
+      if (was && mouse) mouseAt(mouse.x, mouse.y, zoneAt(mouse.x, mouse.y));
       wakeDemo();
     }
     tank.addEventListener("pointerup", lift);
     tank.addEventListener("pointercancel", lift);
+    tank.addEventListener("lostpointercapture", function () { if (grip) lift({ pointerType: "mouse" }); });
     // The page can scroll under a resting mouse. Then the drawn cursor has to stay under the real one, or let go.
     window.addEventListener("scroll", function () {
       if (mouse && on) mouseAt(mouse.x, mouse.y, zoneAt(mouse.x, mouse.y));
     }, { passive: true });
     window.addEventListener("blur", function () { if (on) hide(); });
-    window.addEventListener("resize", function () { if (on) hide(); });
+    window.addEventListener("resize", function () { if (on) hide(); if (rest) restBox(); });
 
     // keyboard: every part is a button that plays its cursor
     for (var i = 0; i < zones.length; i++) {
