@@ -325,26 +325,88 @@ code { font-family: var(--mono); font-size: 0.92em; }
 }
 @media (prefers-reduced-motion: reduce) { .swing .dangle { animation: none; } }
 
-/* The cursor sheet is one more window, sunk a little crooked. */
-.sunk {
-  margin: 2rem 0 0.5rem;
-  background: #2A2A2C;
+/* The sunken window. Each part is a place where one cursor type turns up: its edges, its title bar, its contents. */
+.hint { display: none; margin-top: 1.5rem; font-weight: 700; }
+.tank {
+  position: relative;
+  margin: 1.5rem -1.25rem 0.5rem;
+  padding: 0.75rem 1.25rem 0;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  --u: 1.7px;             /* the size of one cursor unit in the still drawings */
+}
+.wc-demo .tank { margin-top: 0.25rem; }
+.shapes { position: absolute; }
+.win {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 2.25rem 3.25rem;
+  background: var(--paper);
+  color: var(--ink);
   border: 4px solid var(--ink);
   border-radius: 14px;
   box-shadow: 8px 9px 0 var(--ink);
   overflow: hidden;
-  transform: rotate(-1.2deg);
+  transform: rotate(-1deg);
+  font: 700 0.8125rem/1.3 var(--mono);
 }
-.sunk .bar {
-  display: flex;
-  justify-content: space-between;
+.z { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
+.z:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; border-radius: 10px; z-index: 2; }
+.lab { font: 700 0.8125rem/1.3 var(--mono); padding: 0.1rem 0.45rem; border-radius: 6px; background: var(--ink); color: var(--paper); white-space: nowrap; }
+.spec { display: block; flex: none; height: auto; overflow: visible; }
+.z.on .spec { visibility: hidden; }
+.edge { --u: 1.25px; flex-direction: column; gap: 0.3rem; min-height: 4.1rem; padding: 0.35rem 0; background: #E6D9BF; border-bottom: 4px solid var(--ink); }
+.z-nwse { border-right: 3px dashed #B9A988; }
+.z-nesw { grid-column: 3 / 5; border-left: 3px dashed #B9A988; }
+.z-we { grid-column: 4; border-bottom: 0; border-left: 4px solid var(--ink); gap: 0.8rem; }
+.z-we .lab { writing-mode: vertical-rl; padding: 0.45rem 0.1rem; }
+.pane { grid-column: 1 / 4; display: grid; grid-template-columns: 1fr 1fr; }
+.pane .z { min-height: 7.25rem; padding: 0.5rem 0.5rem 2rem; border-top: 3px solid #E6D9BF; }
+.pane .z:nth-child(odd) { border-left: 3px solid #E6D9BF; }
+.pane .lab { position: absolute; left: 0.45rem; bottom: 0.45rem; }
+.pane .z-move {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  gap: 0.9rem;
+  min-height: 3.5rem;
   padding: 0.3rem 0.8rem;
-  background: #3FA39B;
+  background: #EF6F6C;
+  border: 0;
   border-bottom: 4px solid var(--ink);
-  color: var(--ink);
-  font: 700 0.875rem/1.5 var(--mono);
 }
-.sunk img { display: block; width: 100%; }
+.z-move .lab { position: static; order: -1; }
+.grip { order: 2; flex: 1; height: 1.1rem; background: radial-gradient(circle, var(--ink) 2px, transparent 2.6px) 0 0 / 11px 9px; opacity: 0.55; }
+.pane .z-no { grid-column: 1 / -1; min-height: 5.5rem; border-left: 0; background: repeating-linear-gradient(-45deg, #F8D5CB 0 12px, var(--paper) 12px 24px); }
+.z-cross { background: radial-gradient(circle, #8CC5BB 1.5px, transparent 2.1px) 0 0 / 15px 15px, #E2F2ED; }
+.prop { flex: none; }
+.lines { font-size: 0.9375rem; line-height: 1.7; background: linear-gradient(transparent calc(100% - 3px), #E6D9BF 0) 0 0 / 100% 1.7em; }
+.link { font: 700 1.0625rem var(--sans); color: #17616D; text-decoration: underline; text-underline-offset: 0.18em; }
+.key { display: grid; place-items: center; width: 2.1rem; height: 2rem; border: 3px solid var(--ink); border-radius: 7px; font-size: 1.125rem; }
+.load { width: 3.6rem; height: 1rem; border: 3px solid var(--ink); border-radius: 0.5rem; background: linear-gradient(90deg, #EF6F6C 45%, var(--paper) 0); }
+.tile { width: 2.5rem; height: 2.5rem; }
+.z-arrow { min-height: 5.5rem; margin-top: 0.9rem; justify-content: flex-start; gap: 0.9rem; padding-left: 0.5rem; }
+.z-arrow .lab { order: -1; background: var(--paper); color: var(--ink); }
+.z-arrow:focus-visible { outline-color: var(--sun); }
+.wc-demo .hint { display: block; }
+@media (pointer: coarse) { .wc-demo .hint.only-mouse { display: none; } }
+@media (pointer: fine) {
+  .wc-demo .hint.only-touch { display: none; }
+  /* The visitor's own cursor hides only inside the tank, and only while the drawn one stands in for it. */
+  .tank.live, .tank.live * { cursor: none; }
+}
+@media (max-width: 560px) {
+  .tank { --u: 1.3px; }
+  .win { grid-template-columns: 5.25rem 1fr 2rem 3.25rem; box-shadow: 5px 6px 0 var(--ink); transform: rotate(-0.6deg); }
+  .edge { --u: 1.1px; min-height: 3.75rem; }
+  .pane .z { gap: 0.45rem; min-height: 6.5rem; padding-left: 0.3rem; padding-right: 0.3rem; }
+  .pane .z-move { min-height: 3.25rem; padding: 0.3rem 0.6rem; }
+  .pane .z-no { min-height: 5rem; }
+  .lines { font-size: 0.8125rem; }
+  .tile { width: 2.1rem; height: 2.1rem; }
+  .load { width: 3rem; }
+  .z-arrow { min-height: 4.75rem; margin-top: 0.75rem; }
+}
 
 .floor { position: relative; height: 2.75rem; margin-top: -2.75rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='44'%3E%3Cpath fill='%23A0623E' d='M0 16q30-14 60 0q30 12 60 0q30-14 60 0q30 12 60 0V44H0Z'/%3E%3Cpath fill='none' stroke='%23E9C46A' stroke-width='12' d='M0 21q30-14 60 0q30 12 60 0q30-14 60 0q30 12 60 0'/%3E%3Cpath fill='none' stroke='%23141414' stroke-width='5' d='M0 14q30-14 60 0q30 12 60 0q30-14 60 0q30 12 60 0'/%3E%3C/svg%3E") repeat-x center bottom; }
 .floor svg { position: absolute; bottom: 1.45rem; z-index: -1; overflow: visible; }
@@ -780,10 +842,29 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
           <p>All 14 standard Windows cursors are themed. They animate only while they are on screen, so an idle tray uses no CPU.</p>
         </div>
       </div>
-      <div class="sunk">
-        <p class="bar" aria-hidden="true"><span>cursors</span><span>x</span></p>
-        <img src="assets/cursors.png" width="1008" height="294" loading="lazy" decoding="async"
-             alt="The WormsCursor set: arrow, hand, busy, app-starting, help, crosshair, text, four resize arrows, move and unavailable.">
+      <!-- Every part of this window gets its own cursor. The script further down makes them live; without it they are a labelled set. -->
+      <p class="hint only-mouse">Move your mouse over the sunken window. Each part gives you the cursor it would in a real app.</p>
+      <p class="hint only-touch">Tap a part of the sunken window to see its cursor move, or slide a finger across it.</p>
+      <div class="tank" id="tank">
+        <div class="win">
+          <div class="z z-nwse edge" data-kind="nwse"><svg class="spec" viewBox="-17.8 -17.8 35.6 35.6" style="width:calc(35.6*var(--u))" aria-hidden="true"><g transform="rotate(45)"><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/><path fill="#fff" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/></g></svg><span class="lab">resize &#8598;</span></div>
+          <div class="z z-ns edge" data-kind="ns"><svg class="spec" viewBox="-9.8 -16.8 19.5 33.6" style="width:calc(19.5*var(--u))" aria-hidden="true"><g transform="rotate(90)"><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/><path fill="#fff" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/></g></svg><span class="lab">resize &#8597;</span></div>
+          <div class="z z-nesw edge" data-kind="nesw"><svg class="spec" viewBox="-17.8 -17.8 35.6 35.6" style="width:calc(35.6*var(--u))" aria-hidden="true"><g transform="rotate(-45)"><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/><path fill="#fff" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/></g></svg><span class="lab">resize &#8599;</span></div>
+          <div class="pane">
+            <div class="z z-move" data-kind="move"><span class="grip"></span><svg class="spec" viewBox="-23.2 -23.2 46.4 46.4" style="width:calc(46.4*var(--u))" aria-hidden="true"><g><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" d="M-20.80 0L-9.60 -7.36L-9.60 -2.82C-4.80 -2.82 -4.80 -2.82 0 -2.82C4.80 -2.82 4.80 -2.82 9.60 -2.82L9.60 -7.36L20.80 0L9.60 7.36L9.60 2.82C4.80 2.82 4.80 2.82 0 2.82C-4.80 2.82 -4.80 2.82 -9.60 2.82L-9.60 7.36Z"/><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" transform="rotate(90)" d="M-20.80 0L-9.60 -7.36L-9.60 -2.82C-4.80 -2.82 -4.80 -2.82 0 -2.82C4.80 -2.82 4.80 -2.82 9.60 -2.82L9.60 -7.36L20.80 0L9.60 7.36L9.60 2.82C4.80 2.82 4.80 2.82 0 2.82C-4.80 2.82 -4.80 2.82 -9.60 2.82L-9.60 7.36Z"/><path fill="#fff" d="M-20.80 0L-9.60 -7.36L-9.60 -2.82C-4.80 -2.82 -4.80 -2.82 0 -2.82C4.80 -2.82 4.80 -2.82 9.60 -2.82L9.60 -7.36L20.80 0L9.60 7.36L9.60 2.82C4.80 2.82 4.80 2.82 0 2.82C-4.80 2.82 -4.80 2.82 -9.60 2.82L-9.60 7.36Z"/><path fill="#fff" transform="rotate(90)" d="M-20.80 0L-9.60 -7.36L-9.60 -2.82C-4.80 -2.82 -4.80 -2.82 0 -2.82C4.80 -2.82 4.80 -2.82 9.60 -2.82L9.60 -7.36L20.80 0L9.60 7.36L9.60 2.82C4.80 2.82 4.80 2.82 0 2.82C-4.80 2.82 -4.80 2.82 -9.60 2.82L-9.60 7.36Z"/></g></svg><span class="lab">move</span></div>
+            <div class="z z-text" data-kind="ibeam"><span class="prop lines">1. fix bug<br>2. nap</span><svg class="spec" viewBox="-6.6 -13.3 13.1 26.6" style="width:calc(13.1*var(--u))" aria-hidden="true"><g transform="translate(0.00 0.00)"><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-width="5.04" d="M0 10.88C0 1.63 0.00 -3.81 0.00 -10.88M-4.16 10.88L4.16 10.88M-4.16 -10.88L4.16 -10.88"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" stroke-width="2.24" d="M0 10.88C0 1.63 0.00 -3.81 0.00 -10.88M-4.16 10.88L4.16 10.88M-4.16 -10.88L4.16 -10.88"/></g></svg><span class="lab">text</span></div>
+            <div class="z z-cross" data-kind="cross"><svg class="spec" viewBox="-16.7 -16.7 33.5 33.5" style="width:calc(33.5*var(--u))" aria-hidden="true"><g transform="scale(1.00)"><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-width="5.936" d="M4.84 0.00L11.56 0.00M0.00 4.84L0.00 11.56M-4.84 0.00L-11.56 0.00M-0.00 -4.84L-0.00 -11.56"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" stroke-width="3.136" d="M4.84 0.00L11.56 0.00M0.00 4.84L0.00 11.56M-4.84 0.00L-11.56 0.00M-0.00 -4.84L-0.00 -11.56"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-width="5.936" d="M13.10 5.83A14.34 14.34 0 0 1 0.00 14.34M-5.83 13.10A14.34 14.34 0 0 1 -14.34 0.00M-13.10 -5.83A14.34 14.34 0 0 1 -0.00 -14.34M5.83 -13.10A14.34 14.34 0 0 1 14.34 -0.00"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" stroke-width="3.136" d="M13.10 5.83A14.34 14.34 0 0 1 0.00 14.34M-5.83 13.10A14.34 14.34 0 0 1 -14.34 0.00M-13.10 -5.83A14.34 14.34 0 0 1 -0.00 -14.34M5.83 -13.10A14.34 14.34 0 0 1 14.34 -0.00"/><circle r="2.968" fill="#000"/><circle r="1.568" fill="#fff"/></g></svg><span class="lab">crosshair</span></div>
+            <div class="z z-hand" data-kind="hand"><span class="prop link">a link</span><svg class="spec" viewBox="-11.1 -2.4 25.7 29.4" style="width:calc(25.7*var(--u))" aria-hidden="true"><g fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" transform="rotate(0.00) scale(1.00)"><use href="#handShape"/><path d="M2.82 5.36V9.29M5.69 7.05V10.98M8.77 8.83V12.77M5.04 15.29V18.54M7.96 16.29V18.54" fill="none"/></g></svg><span class="lab">hand / link</span></div>
+            <div class="z z-help" data-kind="help"><span class="prop key">?</span><svg class="spec" viewBox="-25.7 -8.8 34.5 58.7" style="width:calc(34.5*var(--u))" aria-hidden="true"><g transform="translate(-18.10 37.30) rotate(180.00)"><g transform="translate(0 -9.464000000000002)"><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-width="6" d="M-5.168 5.712000000000001C-6.256 -2.9920000000000004 6.256 -2.9920000000000004 5.168 5.712000000000001C3.808 8.976 0 8.432 0 13.328000000000001"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" stroke-width="3.2" d="M-5.168 5.712000000000001C-6.256 -2.9920000000000004 6.256 -2.9920000000000004 5.168 5.712000000000001C3.808 8.976 0 8.432 0 13.328000000000001"/><circle cy="18.288000000000004" r="3.64" fill="#000"/><circle cy="18.288000000000004" r="2.24" fill="#fff"/></g></g><polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-45.00) scale(1.00)"/></svg><span class="lab">help</span></div>
+            <div class="z z-wait" data-kind="wait"><span class="prop load"></span><svg class="spec" viewBox="-15.5 -14.8 29.7 30.9" style="width:calc(29.7*var(--u))" aria-hidden="true"><g><circle r="3.84" fill="#fff" stroke="#000" stroke-width="1.4" opacity="1" cx="6.37" cy="8.02"/><circle r="3.5279999999999996" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.9025" cx="-1.17" cy="10.17"/><circle r="3.2159999999999997" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.8049999999999999" cx="-8.02" cy="6.37"/><circle r="2.904" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.7075" cx="-10.17" cy="-1.17"/><circle r="2.592" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.61" cx="-6.37" cy="-8.02"/><circle r="2.28" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.5125" cx="1.17" cy="-10.17"/><circle r="1.9679999999999997" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.41500000000000004" cx="8.02" cy="-6.37"/><circle r="1.656" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.3175" cx="10.17" cy="1.17"/></g></svg><span class="lab">busy</span></div>
+            <div class="z z-start" data-kind="busy"><svg class="prop tile" viewBox="-60 -60 120 120"><rect x="-55" y="-55" width="110" height="110" rx="24" fill="#EF6F6C" stroke="#141414" stroke-width="7"/><use href="#snSpiral" transform="scale(0.72)" fill="none" stroke="#FFF8EA" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="spec" viewBox="-33.6 -8.8 42.3 62.2" style="width:calc(42.3*var(--u))" aria-hidden="true"><g><circle r="3.84" fill="#fff" stroke="#000" stroke-width="1.4" opacity="1" cx="-11.74" cy="45.32"/><circle r="3.5279999999999996" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.9025" cx="-19.27" cy="47.47"/><circle r="3.2159999999999997" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.8049999999999999" cx="-26.12" cy="43.67"/><circle r="2.904" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.7075" cx="-28.27" cy="36.13"/><circle r="2.592" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.61" cx="-24.47" cy="29.28"/><circle r="2.28" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.5125" cx="-16.93" cy="27.13"/><circle r="1.9679999999999997" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.41500000000000004" cx="-10.08" cy="30.94"/><circle r="1.656" fill="#fff" stroke="#000" stroke-width="1.4" opacity="0.3175" cx="-7.93" cy="38.47"/></g><polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-45.00) scale(1.00)"/></svg><span class="lab">app-starting</span></div>
+            <div class="z z-no" data-kind="no"><svg class="spec" viewBox="-15.2 -15.2 30.4 30.4" style="width:calc(30.4*var(--u))" aria-hidden="true"><g><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-width="6.128" d="M-8.869947463204053 -8.869947463204053L8.869947463204053 8.869947463204053"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(222,50,50)" stroke-width="3.328" d="M-8.869947463204053 -8.869947463204053L8.869947463204053 8.869947463204053"/><g transform="rotate(0.00)"><ellipse fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#000" stroke-width="6.128" rx="12.80" ry="12.80"/><ellipse fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(222,50,50)" stroke-width="3.328" rx="12.80" ry="12.80"/></g></g></svg><span class="lab">unavailable</span></div>
+          </div>
+          <div class="z z-we edge" data-kind="we"><svg class="spec" viewBox="-16.8 -9.8 33.6 19.5" style="width:calc(33.6*var(--u))" aria-hidden="true"><g transform="rotate(0)"><path fill="#000" stroke="#000" stroke-width="2.8" stroke-linejoin="round" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/><path fill="#fff" d="M-14.40 0L-3.20 -7.36L-3.20 -2.82C-1.60 -2.82 -1.60 -2.82 0 -2.82C1.60 -2.82 1.60 -2.82 3.20 -2.82L3.20 -7.36L14.40 0L3.20 7.36L3.20 2.82C1.60 2.82 1.60 2.82 0 2.82C-1.60 2.82 -1.60 2.82 -3.20 2.82L-3.20 7.36Z"/></g></svg><span class="lab">resize &#8596;</span></div>
+        </div>
+        <div class="z z-arrow" data-kind="arrow"><svg class="spec" viewBox="-21.2 -6.9 31.4 32.9" style="width:calc(31.4*var(--u))" aria-hidden="true"><polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-60.00) scale(1.00)"/></svg><span class="lab">arrow</span></div>
+        <div class="cursor-layer" id="demoLayer" aria-hidden="true"></div>
+        <svg class="shapes" width="0" height="0" aria-hidden="true"><defs><path id="handShape" d="M-2.81 11.74C-2.81 8.96 -2.81 6.17 -2.81 3.38C-2.81 1.78 -2.09 0.75 -1.18 0.28C-1.15 0.27 -1.12 0.25 -1.09 0.24C-1.05 0.22 -1.02 0.21 -0.99 0.20C-0.96 0.18 -0.93 0.17 -0.90 0.16C-0.87 0.15 -0.83 0.14 -0.80 0.13C-0.77 0.12 -0.74 0.11 -0.70 0.10C-0.67 0.09 -0.64 0.08 -0.61 0.07C-0.57 0.06 -0.54 0.06 -0.51 0.05C-0.47 0.04 -0.44 0.04 -0.41 0.03C-0.37 0.03 -0.34 0.02 -0.30 0.02C-0.27 0.01 -0.24 0.01 -0.20 0.01C-0.17 0.01 -0.14 0.00 -0.10 0.00C-0.07 0.00 -0.03 0.00 0.00 0.00C0.03 0.00 0.07 0.00 0.10 0.00C0.14 0.00 0.17 0.01 0.20 0.01C0.24 0.01 0.27 0.01 0.30 0.02C0.34 0.02 0.37 0.03 0.41 0.03C0.44 0.04 0.47 0.04 0.51 0.05C0.54 0.06 0.57 0.06 0.61 0.07C0.64 0.08 0.67 0.09 0.70 0.10C0.74 0.11 0.77 0.12 0.80 0.13C0.83 0.14 0.87 0.15 0.90 0.16C0.93 0.17 0.96 0.18 0.99 0.20C1.02 0.21 1.05 0.22 1.09 0.24C1.12 0.25 1.15 0.27 1.18 0.28C2.10 0.75 2.82 1.78 2.82 3.36C2.82 4.02 2.82 4.69 2.82 5.36C2.84 5.35 2.86 5.35 2.87 5.34C2.89 5.34 2.91 5.34 2.93 5.34C2.95 5.34 2.96 5.33 2.98 5.33C3.26 5.33 3.54 5.33 3.82 5.33C3.83 5.33 3.85 5.33 3.86 5.34C3.88 5.34 3.89 5.34 3.91 5.34C3.92 5.34 3.94 5.35 3.95 5.35C4.95 5.51 5.46 6.18 5.69 7.05C5.72 7.03 5.76 7.01 5.79 6.99C5.83 6.98 5.87 6.97 5.90 6.96C5.94 6.96 5.98 6.96 6.02 6.95C6.29 6.95 6.57 6.95 6.85 6.95C6.87 6.95 6.88 6.95 6.90 6.95C6.91 6.95 6.93 6.96 6.94 6.96C6.96 6.96 6.97 6.96 6.99 6.97C8.06 7.14 8.55 7.88 8.77 8.83C8.79 8.83 8.81 8.83 8.82 8.82C8.84 8.82 8.86 8.82 8.88 8.81C8.90 8.81 8.91 8.81 8.93 8.81C9.21 8.81 9.49 8.81 9.77 8.81C9.78 8.81 9.80 8.81 9.81 8.81C9.83 8.82 9.84 8.82 9.86 8.82C9.87 8.82 9.89 8.82 9.90 8.83C12.20 9.19 12.16 12.15 12.14 14.07C12.14 14.13 12.14 14.19 12.14 14.54C12.16 15.25 12.17 15.96 12.19 16.67C12.19 16.68 12.19 16.69 12.19 16.69C12.19 16.70 12.19 16.71 12.19 16.72C12.19 16.72 12.19 16.73 12.19 16.74C12.09 18.82 11.15 20.44 10.18 22.11C10.15 22.16 10.12 22.21 10.09 22.25C10.08 22.28 10.06 22.31 10.04 22.34C10.03 22.37 10.01 22.40 9.99 22.43C9.98 22.46 9.96 22.49 9.94 22.52C9.92 22.55 9.90 22.58 9.88 22.61C9.86 22.64 9.85 22.67 9.83 22.70C9.81 22.73 9.79 22.76 9.77 22.78C9.75 22.81 9.73 22.84 9.71 22.87C9.69 22.90 9.66 22.92 9.64 22.95C9.62 22.98 9.60 23.01 9.58 23.03C9.56 23.06 9.54 23.09 9.51 23.11C9.49 23.14 9.47 23.17 9.45 23.19C9.42 23.22 9.40 23.25 9.38 23.27C9.35 23.30 9.33 23.32 9.31 23.35C9.28 23.37 9.26 23.40 9.23 23.42C9.21 23.45 9.19 23.47 9.16 23.50C9.14 23.52 9.11 23.54 9.09 23.57C9.06 23.59 9.03 23.61 9.01 23.64C8.98 23.66 8.96 23.68 8.93 23.71C8.90 23.73 8.88 23.75 8.85 23.77C8.82 23.80 8.80 23.82 8.77 23.84C8.74 23.86 8.72 23.88 8.69 23.90C8.66 23.92 8.63 23.94 8.60 23.97C8.58 23.98 8.55 24.00 8.52 24.02C8.49 24.04 8.46 24.06 8.43 24.08C8.41 24.09 8.38 24.11 8.35 24.13C8.32 24.15 8.29 24.16 8.26 24.18C8.23 24.19 8.20 24.21 8.17 24.22C8.14 24.24 8.11 24.25 8.08 24.27C8.04 24.28 8.01 24.30 7.98 24.31C7.95 24.32 7.92 24.33 7.89 24.35C7.86 24.36 7.82 24.37 7.79 24.38C7.76 24.39 7.73 24.40 7.70 24.42C7.66 24.42 7.63 24.43 7.60 24.44C7.57 24.45 7.53 24.46 7.50 24.47C7.47 24.48 7.43 24.49 7.40 24.49C7.37 24.50 7.33 24.51 7.30 24.51C7.27 24.52 7.23 24.53 7.20 24.53C7.17 24.54 7.13 24.54 7.10 24.55C7.07 24.55 7.03 24.55 7.00 24.56C6.96 24.56 6.93 24.56 6.90 24.56C6.86 24.57 6.83 24.57 6.79 24.57C6.76 24.57 6.73 24.57 6.69 24.57C4.29 24.57 1.88 24.57 -0.52 24.57C-0.55 24.57 -0.59 24.57 -0.62 24.57C-0.66 24.57 -0.69 24.57 -0.72 24.57C-0.76 24.57 -0.79 24.56 -0.82 24.56C-0.86 24.55 -0.89 24.55 -0.92 24.54C-0.96 24.54 -0.99 24.53 -1.02 24.52C-1.05 24.51 -1.09 24.51 -1.12 24.50C-1.15 24.49 -1.18 24.48 -1.22 24.47C-1.25 24.45 -1.28 24.44 -1.31 24.43C-1.34 24.42 -1.37 24.40 -1.40 24.39C-1.43 24.37 -1.46 24.36 -1.49 24.34C-1.52 24.33 -1.55 24.31 -1.58 24.29C-1.61 24.28 -1.64 24.26 -1.66 24.24C-1.69 24.22 -1.72 24.20 -1.75 24.18C-1.77 24.16 -1.80 24.14 -1.82 24.12C-1.85 24.09 -1.87 24.07 -1.90 24.05C-1.92 24.02 -1.95 24.00 -1.97 23.98C-1.99 23.95 -2.01 23.93 -2.04 23.90C-2.06 23.87 -2.08 23.85 -2.10 23.82C-2.12 23.79 -2.14 23.77 -2.16 23.74C-2.17 23.71 -2.19 23.68 -2.21 23.65C-2.54 23.16 -2.76 22.45 -2.88 21.59C-4.39 19.31 -5.89 17.03 -7.40 14.75C-7.42 14.72 -7.44 14.69 -7.46 14.67C-7.48 14.64 -7.50 14.61 -7.52 14.58C-7.54 14.55 -7.56 14.52 -7.58 14.49C-7.60 14.47 -7.62 14.44 -7.64 14.41C-7.66 14.38 -7.68 14.35 -7.70 14.32C-7.72 14.29 -7.74 14.26 -7.76 14.23C-7.77 14.20 -7.79 14.17 -7.81 14.14C-7.83 14.11 -7.85 14.08 -7.87 14.05C-7.88 14.02 -7.90 13.99 -7.92 13.96C-7.94 13.93 -7.95 13.90 -7.97 13.87C-7.99 13.84 -8.00 13.81 -8.02 13.78C-8.04 13.75 -8.06 13.72 -8.07 13.69C-8.09 13.66 -8.10 13.63 -8.12 13.60C-8.14 13.56 -8.15 13.53 -8.17 13.50C-8.18 13.47 -8.20 13.44 -8.21 13.41C-8.23 13.38 -8.24 13.34 -8.26 13.31C-8.27 13.28 -8.29 13.25 -8.30 13.22C-8.32 13.19 -8.33 13.16 -8.34 13.13C-8.36 13.09 -8.37 13.06 -8.38 13.03C-8.40 13.00 -8.41 12.97 -8.42 12.94C-8.43 12.91 -8.44 12.87 -8.46 12.84C-8.47 12.81 -8.48 12.78 -8.49 12.75C-8.50 12.71 -8.51 12.68 -8.52 12.65C-8.53 12.62 -8.54 12.58 -8.55 12.55C-8.56 12.52 -8.57 12.49 -8.57 12.45C-8.58 12.42 -8.59 12.39 -8.60 12.36C-8.60 12.32 -8.61 12.29 -8.62 12.26C-8.63 12.22 -8.63 12.19 -8.64 12.16C-8.64 12.12 -8.65 12.09 -8.66 12.06C-8.66 12.02 -8.67 11.99 -8.67 11.96C-8.67 11.92 -8.68 11.89 -8.68 11.86C-8.69 11.82 -8.69 11.79 -8.69 11.76C-8.70 11.72 -8.70 11.69 -8.70 11.65C-8.70 11.62 -8.71 11.58 -8.71 11.55C-8.71 11.51 -8.71 11.48 -8.71 11.45C-8.71 11.41 -8.71 11.38 -8.71 11.34C-8.71 11.31 -8.70 11.27 -8.70 11.24C-8.70 11.20 -8.70 11.17 -8.69 11.14C-8.69 11.10 -8.68 11.07 -8.68 11.03C-8.67 11.00 -8.67 10.96 -8.66 10.93C-8.66 10.90 -8.65 10.86 -8.64 10.83C-8.64 10.79 -8.63 10.76 -8.62 10.73C-8.61 10.69 -8.60 10.66 -8.59 10.63C-8.58 10.59 -8.57 10.56 -8.56 10.53C-8.55 10.50 -8.54 10.46 -8.53 10.43C-8.52 10.40 -8.51 10.37 -8.49 10.33C-8.48 10.30 -8.46 10.27 -8.45 10.24C-8.43 10.21 -8.42 10.18 -8.40 10.15C-8.38 10.12 -8.36 10.09 -8.35 10.06C-8.33 10.03 -8.31 10.01 -8.29 9.98C-8.26 9.95 -8.24 9.92 -8.22 9.90C-8.20 9.87 -8.18 9.85 -8.15 9.82C-8.13 9.80 -8.10 9.77 -8.08 9.75C-8.05 9.73 -8.03 9.70 -8.00 9.68C-7.97 9.66 -7.95 9.64 -7.92 9.62C-7.89 9.60 -7.86 9.58 -7.83 9.56C-7.80 9.54 -7.77 9.52 -7.75 9.51C-7.71 9.49 -7.68 9.48 -7.65 9.46C-7.62 9.45 -7.59 9.43 -7.56 9.42C-7.53 9.41 -7.49 9.39 -7.46 9.38C-7.43 9.37 -7.40 9.36 -7.36 9.35C-7.33 9.35 -7.30 9.34 -7.26 9.33C-7.23 9.32 -7.20 9.32 -7.16 9.31C-7.13 9.30 -7.10 9.30 -7.06 9.29C-7.03 9.29 -6.99 9.29 -6.96 9.28C-6.93 9.28 -6.89 9.28 -6.86 9.28C-6.82 9.28 -6.79 9.28 -6.75 9.28C-6.72 9.28 -6.69 9.28 -6.65 9.29C-6.62 9.29 -6.58 9.29 -6.55 9.29C-6.52 9.30 -6.48 9.30 -6.45 9.31C-6.41 9.32 -6.38 9.32 -6.35 9.33C-6.31 9.34 -6.28 9.35 -6.25 9.35C-6.21 9.36 -6.18 9.37 -6.15 9.38C-6.11 9.39 -6.08 9.40 -6.05 9.41C-6.01 9.42 -5.98 9.43 -5.95 9.44C-5.92 9.45 -5.88 9.47 -5.85 9.48C-5.82 9.49 -5.79 9.50 -5.75 9.52C-5.72 9.53 -5.69 9.54 -5.66 9.56C-5.63 9.57 -5.60 9.59 -5.57 9.60C-5.54 9.62 -5.51 9.63 -5.48 9.65C-5.45 9.67 -5.41 9.68 -5.38 9.70C-5.35 9.72 -5.33 9.73 -5.30 9.75C-5.27 9.77 -5.24 9.79 -5.21 9.81C-5.18 9.83 -5.15 9.85 -5.12 9.86C-5.09 9.88 -5.07 9.90 -5.04 9.93C-5.01 9.95 -4.98 9.97 -4.96 9.99C-4.93 10.01 -4.90 10.03 -4.87 10.05C-4.51 10.36 -3.90 10.85 -3.31 11.34C-3.15 11.47 -2.98 11.60 -2.82 11.74C-2.81 11.74 -2.81 11.74 -2.81 11.74Z"/></defs></svg>
       </div>
 
       <div class="feature" id="crab">
@@ -947,18 +1028,20 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   }
 
   var zoom = 2;               // screen pixels per app unit
-  var sim = {
+  function newSim() { return {
     px: 0, py: 0,             // last simulated position, in app units
     accX: 0, accY: 0, deg: -45, target: -45,
     sx: Math.cos(-45 * RAD), sy: Math.sin(-45 * RAD),
     tail: pendulum(SZ * 0.3, SZ * 0.42),
     below: pendulum(SZ * 0.42, SZ * 0.6),
     ibX: spring(70, 3.5), ibY: spring(70, 3.5),
-    we: spring(90, 4.5), no: spring(130, 6), recoil: spring(120, 12),
+    we: spring(90, 4.5), ns: spring(90, 4.5), d1: spring(90, 4.5), d2: spring(90, 4.5),
+    no: spring(130, 6), recoil: spring(120, 12),
     pop: spring(220, 12, 1),
     hopY: spring(190, 11), hopX: spring(300, 13), hopDir: 1,
     noAng: 0, phase: 0, t: 0, down: false
-  };
+  }; }
+  var sim = newSim();
 
   function simTick(x, y) {
     var dt = H;
@@ -990,6 +1073,9 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     sim.ibX.step(spd > 1 ? (-vx / spd) * sway : 0, dt);
     sim.ibY.step(spd > 1 ? (-vy / spd) * sway : 0, dt);
     sim.we.step(Math.min(Math.abs(vx) / 1300, 1), dt);
+    sim.ns.step(Math.min(Math.abs(vy) / 1300, 1), dt);
+    sim.d1.step(Math.min(Math.abs(vx + vy) * 0.70711 / 1300, 1), dt);
+    sim.d2.step(Math.min(Math.abs(vx - vy) * 0.70711 / 1300, 1), dt);
     if (spd > 25) sim.noAng = Math.atan2(vy, vx) / RAD;
     sim.no.step(Math.min(spd / 1100, 1) * 0.28, dt);
     sim.pop.step(sim.down ? 0.86 : 1, dt);
@@ -1009,7 +1095,7 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   var OB = 1.4;
   var ARROW = "0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9";
   var CRAB = "M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z";
-  var HAND = "M-2.81 11.74C-2.81 8.96 -2.81 6.17 -2.81 3.38C-2.81 1.78 -2.09 0.75 -1.18 0.28C-1.15 0.27 -1.12 0.25 -1.09 0.24C-1.05 0.22 -1.02 0.21 -0.99 0.20C-0.96 0.18 -0.93 0.17 -0.90 0.16C-0.87 0.15 -0.83 0.14 -0.80 0.13C-0.77 0.12 -0.74 0.11 -0.70 0.10C-0.67 0.09 -0.64 0.08 -0.61 0.07C-0.57 0.06 -0.54 0.06 -0.51 0.05C-0.47 0.04 -0.44 0.04 -0.41 0.03C-0.37 0.03 -0.34 0.02 -0.30 0.02C-0.27 0.01 -0.24 0.01 -0.20 0.01C-0.17 0.01 -0.14 0.00 -0.10 0.00C-0.07 0.00 -0.03 0.00 0.00 0.00C0.03 0.00 0.07 0.00 0.10 0.00C0.14 0.00 0.17 0.01 0.20 0.01C0.24 0.01 0.27 0.01 0.30 0.02C0.34 0.02 0.37 0.03 0.41 0.03C0.44 0.04 0.47 0.04 0.51 0.05C0.54 0.06 0.57 0.06 0.61 0.07C0.64 0.08 0.67 0.09 0.70 0.10C0.74 0.11 0.77 0.12 0.80 0.13C0.83 0.14 0.87 0.15 0.90 0.16C0.93 0.17 0.96 0.18 0.99 0.20C1.02 0.21 1.05 0.22 1.09 0.24C1.12 0.25 1.15 0.27 1.18 0.28C2.10 0.75 2.82 1.78 2.82 3.36C2.82 4.02 2.82 4.69 2.82 5.36C2.84 5.35 2.86 5.35 2.87 5.34C2.89 5.34 2.91 5.34 2.93 5.34C2.95 5.34 2.96 5.33 2.98 5.33C3.26 5.33 3.54 5.33 3.82 5.33C3.83 5.33 3.85 5.33 3.86 5.34C3.88 5.34 3.89 5.34 3.91 5.34C3.92 5.34 3.94 5.35 3.95 5.35C4.95 5.51 5.46 6.18 5.69 7.05C5.72 7.03 5.76 7.01 5.79 6.99C5.83 6.98 5.87 6.97 5.90 6.96C5.94 6.96 5.98 6.96 6.02 6.95C6.29 6.95 6.57 6.95 6.85 6.95C6.87 6.95 6.88 6.95 6.90 6.95C6.91 6.95 6.93 6.96 6.94 6.96C6.96 6.96 6.97 6.96 6.99 6.97C8.06 7.14 8.55 7.88 8.77 8.83C8.79 8.83 8.81 8.83 8.82 8.82C8.84 8.82 8.86 8.82 8.88 8.81C8.90 8.81 8.91 8.81 8.93 8.81C9.21 8.81 9.49 8.81 9.77 8.81C9.78 8.81 9.80 8.81 9.81 8.81C9.83 8.82 9.84 8.82 9.86 8.82C9.87 8.82 9.89 8.82 9.90 8.83C12.20 9.19 12.16 12.15 12.14 14.07C12.14 14.13 12.14 14.19 12.14 14.54C12.16 15.25 12.17 15.96 12.19 16.67C12.19 16.68 12.19 16.69 12.19 16.69C12.19 16.70 12.19 16.71 12.19 16.72C12.19 16.72 12.19 16.73 12.19 16.74C12.09 18.82 11.15 20.44 10.18 22.11C10.15 22.16 10.12 22.21 10.09 22.25C10.08 22.28 10.06 22.31 10.04 22.34C10.03 22.37 10.01 22.40 9.99 22.43C9.98 22.46 9.96 22.49 9.94 22.52C9.92 22.55 9.90 22.58 9.88 22.61C9.86 22.64 9.85 22.67 9.83 22.70C9.81 22.73 9.79 22.76 9.77 22.78C9.75 22.81 9.73 22.84 9.71 22.87C9.69 22.90 9.66 22.92 9.64 22.95C9.62 22.98 9.60 23.01 9.58 23.03C9.56 23.06 9.54 23.09 9.51 23.11C9.49 23.14 9.47 23.17 9.45 23.19C9.42 23.22 9.40 23.25 9.38 23.27C9.35 23.30 9.33 23.32 9.31 23.35C9.28 23.37 9.26 23.40 9.23 23.42C9.21 23.45 9.19 23.47 9.16 23.50C9.14 23.52 9.11 23.54 9.09 23.57C9.06 23.59 9.03 23.61 9.01 23.64C8.98 23.66 8.96 23.68 8.93 23.71C8.90 23.73 8.88 23.75 8.85 23.77C8.82 23.80 8.80 23.82 8.77 23.84C8.74 23.86 8.72 23.88 8.69 23.90C8.66 23.92 8.63 23.94 8.60 23.97C8.58 23.98 8.55 24.00 8.52 24.02C8.49 24.04 8.46 24.06 8.43 24.08C8.41 24.09 8.38 24.11 8.35 24.13C8.32 24.15 8.29 24.16 8.26 24.18C8.23 24.19 8.20 24.21 8.17 24.22C8.14 24.24 8.11 24.25 8.08 24.27C8.04 24.28 8.01 24.30 7.98 24.31C7.95 24.32 7.92 24.33 7.89 24.35C7.86 24.36 7.82 24.37 7.79 24.38C7.76 24.39 7.73 24.40 7.70 24.42C7.66 24.42 7.63 24.43 7.60 24.44C7.57 24.45 7.53 24.46 7.50 24.47C7.47 24.48 7.43 24.49 7.40 24.49C7.37 24.50 7.33 24.51 7.30 24.51C7.27 24.52 7.23 24.53 7.20 24.53C7.17 24.54 7.13 24.54 7.10 24.55C7.07 24.55 7.03 24.55 7.00 24.56C6.96 24.56 6.93 24.56 6.90 24.56C6.86 24.57 6.83 24.57 6.79 24.57C6.76 24.57 6.73 24.57 6.69 24.57C4.29 24.57 1.88 24.57 -0.52 24.57C-0.55 24.57 -0.59 24.57 -0.62 24.57C-0.66 24.57 -0.69 24.57 -0.72 24.57C-0.76 24.57 -0.79 24.56 -0.82 24.56C-0.86 24.55 -0.89 24.55 -0.92 24.54C-0.96 24.54 -0.99 24.53 -1.02 24.52C-1.05 24.51 -1.09 24.51 -1.12 24.50C-1.15 24.49 -1.18 24.48 -1.22 24.47C-1.25 24.45 -1.28 24.44 -1.31 24.43C-1.34 24.42 -1.37 24.40 -1.40 24.39C-1.43 24.37 -1.46 24.36 -1.49 24.34C-1.52 24.33 -1.55 24.31 -1.58 24.29C-1.61 24.28 -1.64 24.26 -1.66 24.24C-1.69 24.22 -1.72 24.20 -1.75 24.18C-1.77 24.16 -1.80 24.14 -1.82 24.12C-1.85 24.09 -1.87 24.07 -1.90 24.05C-1.92 24.02 -1.95 24.00 -1.97 23.98C-1.99 23.95 -2.01 23.93 -2.04 23.90C-2.06 23.87 -2.08 23.85 -2.10 23.82C-2.12 23.79 -2.14 23.77 -2.16 23.74C-2.17 23.71 -2.19 23.68 -2.21 23.65C-2.54 23.16 -2.76 22.45 -2.88 21.59C-4.39 19.31 -5.89 17.03 -7.40 14.75C-7.42 14.72 -7.44 14.69 -7.46 14.67C-7.48 14.64 -7.50 14.61 -7.52 14.58C-7.54 14.55 -7.56 14.52 -7.58 14.49C-7.60 14.47 -7.62 14.44 -7.64 14.41C-7.66 14.38 -7.68 14.35 -7.70 14.32C-7.72 14.29 -7.74 14.26 -7.76 14.23C-7.77 14.20 -7.79 14.17 -7.81 14.14C-7.83 14.11 -7.85 14.08 -7.87 14.05C-7.88 14.02 -7.90 13.99 -7.92 13.96C-7.94 13.93 -7.95 13.90 -7.97 13.87C-7.99 13.84 -8.00 13.81 -8.02 13.78C-8.04 13.75 -8.06 13.72 -8.07 13.69C-8.09 13.66 -8.10 13.63 -8.12 13.60C-8.14 13.56 -8.15 13.53 -8.17 13.50C-8.18 13.47 -8.20 13.44 -8.21 13.41C-8.23 13.38 -8.24 13.34 -8.26 13.31C-8.27 13.28 -8.29 13.25 -8.30 13.22C-8.32 13.19 -8.33 13.16 -8.34 13.13C-8.36 13.09 -8.37 13.06 -8.38 13.03C-8.40 13.00 -8.41 12.97 -8.42 12.94C-8.43 12.91 -8.44 12.87 -8.46 12.84C-8.47 12.81 -8.48 12.78 -8.49 12.75C-8.50 12.71 -8.51 12.68 -8.52 12.65C-8.53 12.62 -8.54 12.58 -8.55 12.55C-8.56 12.52 -8.57 12.49 -8.57 12.45C-8.58 12.42 -8.59 12.39 -8.60 12.36C-8.60 12.32 -8.61 12.29 -8.62 12.26C-8.63 12.22 -8.63 12.19 -8.64 12.16C-8.64 12.12 -8.65 12.09 -8.66 12.06C-8.66 12.02 -8.67 11.99 -8.67 11.96C-8.67 11.92 -8.68 11.89 -8.68 11.86C-8.69 11.82 -8.69 11.79 -8.69 11.76C-8.70 11.72 -8.70 11.69 -8.70 11.65C-8.70 11.62 -8.71 11.58 -8.71 11.55C-8.71 11.51 -8.71 11.48 -8.71 11.45C-8.71 11.41 -8.71 11.38 -8.71 11.34C-8.71 11.31 -8.70 11.27 -8.70 11.24C-8.70 11.20 -8.70 11.17 -8.69 11.14C-8.69 11.10 -8.68 11.07 -8.68 11.03C-8.67 11.00 -8.67 10.96 -8.66 10.93C-8.66 10.90 -8.65 10.86 -8.64 10.83C-8.64 10.79 -8.63 10.76 -8.62 10.73C-8.61 10.69 -8.60 10.66 -8.59 10.63C-8.58 10.59 -8.57 10.56 -8.56 10.53C-8.55 10.50 -8.54 10.46 -8.53 10.43C-8.52 10.40 -8.51 10.37 -8.49 10.33C-8.48 10.30 -8.46 10.27 -8.45 10.24C-8.43 10.21 -8.42 10.18 -8.40 10.15C-8.38 10.12 -8.36 10.09 -8.35 10.06C-8.33 10.03 -8.31 10.01 -8.29 9.98C-8.26 9.95 -8.24 9.92 -8.22 9.90C-8.20 9.87 -8.18 9.85 -8.15 9.82C-8.13 9.80 -8.10 9.77 -8.08 9.75C-8.05 9.73 -8.03 9.70 -8.00 9.68C-7.97 9.66 -7.95 9.64 -7.92 9.62C-7.89 9.60 -7.86 9.58 -7.83 9.56C-7.80 9.54 -7.77 9.52 -7.75 9.51C-7.71 9.49 -7.68 9.48 -7.65 9.46C-7.62 9.45 -7.59 9.43 -7.56 9.42C-7.53 9.41 -7.49 9.39 -7.46 9.38C-7.43 9.37 -7.40 9.36 -7.36 9.35C-7.33 9.35 -7.30 9.34 -7.26 9.33C-7.23 9.32 -7.20 9.32 -7.16 9.31C-7.13 9.30 -7.10 9.30 -7.06 9.29C-7.03 9.29 -6.99 9.29 -6.96 9.28C-6.93 9.28 -6.89 9.28 -6.86 9.28C-6.82 9.28 -6.79 9.28 -6.75 9.28C-6.72 9.28 -6.69 9.28 -6.65 9.29C-6.62 9.29 -6.58 9.29 -6.55 9.29C-6.52 9.30 -6.48 9.30 -6.45 9.31C-6.41 9.32 -6.38 9.32 -6.35 9.33C-6.31 9.34 -6.28 9.35 -6.25 9.35C-6.21 9.36 -6.18 9.37 -6.15 9.38C-6.11 9.39 -6.08 9.40 -6.05 9.41C-6.01 9.42 -5.98 9.43 -5.95 9.44C-5.92 9.45 -5.88 9.47 -5.85 9.48C-5.82 9.49 -5.79 9.50 -5.75 9.52C-5.72 9.53 -5.69 9.54 -5.66 9.56C-5.63 9.57 -5.60 9.59 -5.57 9.60C-5.54 9.62 -5.51 9.63 -5.48 9.65C-5.45 9.67 -5.41 9.68 -5.38 9.70C-5.35 9.72 -5.33 9.73 -5.30 9.75C-5.27 9.77 -5.24 9.79 -5.21 9.81C-5.18 9.83 -5.15 9.85 -5.12 9.86C-5.09 9.88 -5.07 9.90 -5.04 9.93C-5.01 9.95 -4.98 9.97 -4.96 9.99C-4.93 10.01 -4.90 10.03 -4.87 10.05C-4.51 10.36 -3.90 10.85 -3.31 11.34C-3.15 11.47 -2.98 11.60 -2.82 11.74C-2.81 11.74 -2.81 11.74 -2.81 11.74Z";
+  var HAND = $("handShape").getAttribute("d");
   var HAND_LINES = "M2.82 5.36V9.29M5.69 7.05V10.98M8.77 8.83V12.77M5.04 15.29V18.54M7.96 16.29V18.54";
 
   function el(name, attrs, parent) {
@@ -1028,6 +1114,8 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   }
 
   var HALF = 100;             // the cursor canvas reaches this many app units around the hot spot
+  // One set of drawing nodes per place a cursor is shown: the first screen has one, the sunken window another.
+  function buildCursor(layer) {
   var curSvg = el("svg", { viewBox: -HALF + " " + -HALF + " " + 2 * HALF + " " + 2 * HALF }, layer);
   var G = {};
   var white = { fill: "#fff", stroke: "#000", "stroke-width": OB, "stroke-linejoin": "round", "stroke-linecap": "round" };
@@ -1089,10 +1177,29 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   el("circle", { r: SZ * 0.0245 + OB, fill: "#000" }, G.cross);
   el("circle", { r: SZ * 0.0245, fill: "#fff" }, G.cross);
 
-  function taffyPath(stretch) {
+  // The move cursor: a horizontal and a vertical taffy arrow, all outlines first and the fills on top.
+  G.move = el("g", {}, curSvg);
+  var moveParts = [];
+  for (var m = 0; m < 4; m++) {
+    moveParts.push(el("path", m < 2 ? { fill: "#000", stroke: "#000", "stroke-width": 2 * OB, "stroke-linejoin": "round" } : { fill: "#fff" }, G.move));
+    if (m % 2) moveParts[m].setAttribute("transform", "rotate(90)");
+  }
+  return { curSvg: curSvg, G: G, ringDots: ringDots, setBeam: setBeam, taffyUnder: taffyUnder, taffyOver: taffyOver,
+    noRing: noRing, setNoRing: setNoRing, setTicks: setTicks, setArcs: setArcs, moveParts: moveParts };
+  }
+  var cur, curSvg, G, ringDots, setBeam, taffyUnder, taffyOver, noRing, setNoRing, setTicks, setArcs, moveParts;
+  function setCur(c) {
+    cur = c; curSvg = c.curSvg; G = c.G; ringDots = c.ringDots; setBeam = c.setBeam; taffyUnder = c.taffyUnder; taffyOver = c.taffyOver;
+    noRing = c.noRing; setNoRing = c.setNoRing; setTicks = c.setTicks; setArcs = c.setArcs; moveParts = c.moveParts;
+  }
+  setCur(buildCursor(layer));
+
+  // Which spring stretches each resize cursor, and how far the double arrow is turned.
+  var TAFFY = { we: ["we", 0], ns: ["ns", 90], nwse: ["d1", 45], nesw: ["d2", -45] };
+  function taffyPath(stretch, base) {
     var st = Math.max(0, stretch);
     var sh = SZ * 0.044, wa = sh * (1 - 0.62 * Math.min(st, 1)), hw = SZ * 0.115;
-    var bs = SZ * (0.05 + 0.13 * st), tip = bs + SZ * 0.175, k = bs * 0.5;
+    var bs = SZ * ((base || 0.05) + 0.13 * st), tip = bs + SZ * 0.175, k = bs * 0.5;
     var f = function (n) { return n.toFixed(2); };
     return "M" + f(-tip) + " 0L" + f(-bs) + " " + f(-hw) + "L" + f(-bs) + " " + f(-sh) +
       "C" + f(-k) + " " + f(-sh) + " " + f(-k) + " " + f(-wa) + " 0 " + f(-wa) +
@@ -1132,10 +1239,11 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
 
     show("arrow", kind === "arrow" || kind === "busy" || kind === "help");
     show("hand", kind === "hand");
-    show("ring", kind === "busy");
+    show("ring", kind === "busy" || kind === "wait");
     show("question", kind === "help");
     show("ibeam", kind === "ibeam");
-    show("we", kind === "we");
+    show("we", !!TAFFY[kind]);
+    show("move", kind === "move");
     show("no", kind === "no");
     show("cross", kind === "cross");
     show("crab", crabScale > 0.01);
@@ -1147,10 +1255,12 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       G.hand.setAttribute("transform", "rotate(" + n(sim.deg + 90) + ") scale(" + n(sim.pop.value) + ")");
     }
     if (shown.ring) {
+      // With the arrow the ring swings on its tail. On its own it stays centred on the pointer and only spins.
+      var ringX = kind === "wait" ? 0 : bobX, ringY = kind === "wait" ? 0 : bobY;
       for (var i = 0; i < 8; i++) {
         var a = sim.phase + (i * TAU) / 8;
-        ringDots[i].setAttribute("cx", n(bobX + Math.cos(a) * SZ * 0.16));
-        ringDots[i].setAttribute("cy", n(bobY + Math.sin(a) * SZ * 0.16));
+        ringDots[i].setAttribute("cx", n(ringX + Math.cos(a) * SZ * 0.16));
+        ringDots[i].setAttribute("cy", n(ringY + Math.sin(a) * SZ * 0.16));
       }
     }
     if (shown.question) {
@@ -1168,9 +1278,15 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       G.ibeam.setAttribute("transform", "translate(" + n(sim.hopX.value) + " " + n(sim.hopY.value) + ")");
     }
     if (shown.we) {
-      var path = taffyPath(sim.we.floor());
+      var path = taffyPath(sim[TAFFY[kind][0]].floor());
       taffyUnder.setAttribute("d", path);
       taffyOver.setAttribute("d", path);
+      G.we.setAttribute("transform", "rotate(" + TAFFY[kind][1] + ")");
+    }
+    if (shown.move) {
+      var across = taffyPath(sim.we.floor(), 0.15), updown = taffyPath(sim.ns.floor(), 0.15);
+      moveParts[0].setAttribute("d", across); moveParts[2].setAttribute("d", across);
+      moveParts[1].setAttribute("d", updown); moveParts[3].setAttribute("d", updown);
     }
     if (shown.no) {
       var r = SZ * 0.2, e = sim.no.value;
@@ -2151,11 +2267,212 @@ footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     }, 900);
   }
 
+
+  // ------------------------------------------------------------ the sunken window: one part for every cursor type
+  // It borrows the physics and the drawing above. Before each of its steps it swaps the cursor state in,
+  // and swaps the first screen's state back when the step is done, so the two never mix.
+  function grab() {
+    return { sim: sim, ptr: ptr, kind: kind, zoom: zoom, shown: shown, crabScale: crabScale, tailSide: tailSide, tailPush: tailPush, cur: cur };
+  }
+  function put(c) {
+    sim = c.sim; ptr = c.ptr; kind = c.kind; zoom = c.zoom; shown = c.shown;
+    crabScale = c.crabScale; tailSide = c.tailSide; tailPush = c.tailPush; setCur(c.cur);
+  }
+  // Where the cursor goes when nobody is steering it: short darts, so the springs have something to answer.
+  var DARTS = {
+    we: [[-1, 0], [1, 0], [-1, 0], [1, 0], [0, 0]],
+    ns: [[0, -1], [0, 1], [0, -1], [0, 1], [0, 0]],
+    nwse: [[-1, -1], [1, 1], [-1, -1], [1, 1], [0, 0]],
+    nesw: [[1, -1], [-1, 1], [1, -1], [-1, 1], [0, 0]],
+    move: [[-1, 0], [1, 0], [0, 0], [0, -1], [0, 1], [0, 0]],
+    ibeam: [[-1, 0], [1, 0], [-1, 0], [1, 0], [0, 0]],
+    cross: [[-1, -0.6], [1, 0.6], [1, 0.6], [-0.4, 0.8], [-0.4, 0.8], [0, 0]],
+    busy: [[-1, 0], [1, 0], [1, 0], [-1, -0.5], [0.6, 0.6], [0, 0]],
+    help: [[-1, 0], [1, 0], [1, 0], [-1, -0.5], [0.6, 0.6], [0, 0]],
+    wait: [[0, 0], [0.5, 0], [0.5, 0], [0, 0], [0, 0], [0, 0]]
+  };
+  function startDemo() {
+    var tank = $("tank"), dl = $("demoLayer");
+    if (!tank || !dl) return;
+    var zones = tank.querySelectorAll("[data-kind]");
+    var dz = window.matchMedia("(max-width: 560px)").matches ? 1.7 : 2;
+    var st = { sim: newSim(), ptr: { x: 0, y: 0 }, kind: "arrow", zoom: dz, shown: {}, crabScale: 0, tailSide: 1, tailPush: 0, cur: buildCursor(dl) };
+    st.cur.curSvg.setAttribute("width", 2 * HALF * dz);
+    st.cur.curSvg.setAttribute("height", 2 * HALF * dz);
+    dl.style.opacity = 0;
+
+    var raf = 0, lastT = 0, accD = 0, idleD = 0, lx = 0, ly = 0;
+    var on = false, seen = true, zoneEl = null, play = null, mouse = null, finger = null;
+
+    function inCtx(fn) {
+      var theirs = grab();
+      put(st);
+      try { return fn(); } finally { st = grab(); put(theirs); }
+    }
+    function setZone(z) {
+      if (z === zoneEl) return;
+      if (zoneEl) zoneEl.classList.remove("on");
+      zoneEl = z;
+      if (z) z.classList.add("on");
+    }
+    function zoneAt(x, y) {
+      var node = document.elementFromPoint(x, y);
+      var z = node && node.closest ? node.closest("[data-kind]") : null;
+      return z && tank.contains(z) ? z : null;
+    }
+    function showAt(x, y, z, jump) {
+      inCtx(function () {
+        ptr.x = x; ptr.y = y;
+        kind = z ? z.getAttribute("data-kind") : "arrow";
+        if (jump) placeSim();
+      });
+      setZone(z);
+      if (!on) { on = true; dl.style.opacity = 1; }
+      wakeDemo();
+    }
+    function hide() {
+      on = false; play = null; mouse = null; finger = null;
+      dl.style.opacity = 0;
+      setZone(null);
+      tank.classList.remove("live");
+      inCtx(function () { sim.down = false; });
+    }
+    function makePlay(z) {
+      var r = z.getBoundingClientRect(), tr = tank.getBoundingClientRect();
+      var cx = r.left - tr.left + r.width / 2, cy = r.top - tr.top + r.height / 2;
+      var k = z.getAttribute("data-kind"), pts = DARTS[k], t = 0;
+      var ax = Math.max(32, Math.min(r.width / 2 - 26, 70)), ay = Math.max(28, Math.min(r.height / 2 - 24, 40));
+      if (k === "nwse" || k === "nesw") ax = ay = 30;
+      ax = Math.min(ax, cx - 30, tr.width - cx - 30);
+      return function (dt) {
+        t += dt;
+        if (!pts) {
+          // the arrow, the hand and the unavailable sign go round in a circle: they answer to direction
+          var a = t * 5.2 * (k === "hand" ? -1 : 1) - 1.6, grow = Math.min(1, t / 0.35) * Math.min(1, Math.max(0, (2.9 - t) / 0.35));
+          return { x: cx + Math.cos(a) * ax * grow, y: cy + Math.sin(a) * ay * grow, done: t > 2.9 };
+        }
+        var i = Math.min(pts.length - 1, Math.floor(t / 0.38)), from = i ? pts[i - 1] : [0, 0], to = pts[i];
+        var u = ease(Math.min(1, (t - i * 0.38) / 0.13));
+        return { x: cx + (from[0] + (to[0] - from[0]) * u) * ax, y: cy + (from[1] + (to[1] - from[1]) * u) * ay, done: t > pts.length * 0.38 };
+      };
+    }
+    function playZone(z) {
+      var first = makePlay(z)(0);
+      showAt(first.x, first.y, z, true);
+      play = makePlay(z);
+    }
+
+    function stepDemo(now) {
+      raf = 0;
+      var dt = Math.min(0.1, (now - lastT) / 1000);
+      lastT = now;
+      var at = play ? play(dt) : null;
+      if (at && at.done) play = null;
+      var moved = inCtx(function () {
+        if (at) { ptr.x = at.x; ptr.y = at.y; }
+        accD += dt;
+        var steps = Math.min(24, Math.floor(accD / H));
+        accD = steps === 24 ? 0 : accD - steps * H;
+        var fromX = sim.px, fromY = sim.py, toX = ptr.x / zoom, toY = ptr.y / zoom;
+        for (var i = 1; i <= steps; i++) simTick(fromX + ((toX - fromX) * i) / steps, fromY + ((toY - fromY) * i) / steps);
+        drawCursor();
+        var did = ptr.x !== lx || ptr.y !== ly || sim.down;
+        lx = ptr.x; ly = ptr.y;
+        return did;
+      });
+      idleD = moved || play ? 0 : idleD + dt;
+      if (on && seen && !document.hidden && idleD < 2.5) {
+        raf = requestAnimationFrame(stepDemo);
+      } else if (!mouse) {
+        hide();                 // a played or touched cursor goes away again; under a mouse it stays where it is
+      }
+    }
+    function wakeDemo() {
+      idleD = 0;
+      if (raf || !seen || document.hidden) return;
+      lastT = performance.now();
+      raf = requestAnimationFrame(stepDemo);
+    }
+
+    // mouse: the part under the pointer decides the cursor, as it would in a real window
+    function mouseAt(x, y, z) {
+      var tr = tank.getBoundingClientRect();
+      if (x < tr.left || x > tr.right || y < tr.top || y > tr.bottom) { hide(); return; }
+      play = null; finger = null;
+      mouse = { x: x, y: y };
+      tank.classList.add("live");
+      showAt(x - tr.left, y - tr.top, z, !on);
+    }
+    tank.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") {
+        if (!finger || finger.id !== e.pointerId) return;
+        var tr = tank.getBoundingClientRect();
+        if (Math.hypot(e.clientX - finger.x, e.clientY - finger.y) < 8 && play) return;
+        play = null;
+        // the cursor rides a little above the finger, so the finger does not cover it
+        showAt(e.clientX - tr.left, e.clientY - tr.top - 44, zoneAt(e.clientX, e.clientY) || zoneEl, false);
+        return;
+      }
+      mouseAt(e.clientX, e.clientY, zoneAt(e.clientX, e.clientY));
+    });
+    tank.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") hide(); });
+    tank.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch") {
+        var z = zoneAt(e.clientX, e.clientY);
+        if (!z) return;
+        mouse = null;
+        tank.classList.remove("live");
+        finger = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        playZone(z);
+      } else if (e.button === 0 && on) {
+        inCtx(function () { sim.down = true; });
+        wakeDemo();
+      }
+    });
+    function lift(e) {
+      if (e.pointerType === "touch") { finger = null; wakeDemo(); return; }
+      inCtx(function () { sim.down = false; });
+      wakeDemo();
+    }
+    tank.addEventListener("pointerup", lift);
+    tank.addEventListener("pointercancel", lift);
+    // The page can scroll under a resting mouse. Then the drawn cursor has to stay under the real one, or let go.
+    window.addEventListener("scroll", function () {
+      if (mouse && on) mouseAt(mouse.x, mouse.y, zoneAt(mouse.x, mouse.y));
+    }, { passive: true });
+    window.addEventListener("blur", function () { if (on) hide(); });
+    window.addEventListener("resize", function () { if (on) hide(); });
+
+    // keyboard: every part is a button that plays its cursor
+    for (var i = 0; i < zones.length; i++) {
+      (function (z) {
+        z.setAttribute("tabindex", "0");
+        z.setAttribute("role", "button");
+        z.setAttribute("aria-label", "Play the " + z.querySelector(".lab").textContent + " cursor");
+        z.addEventListener("keydown", function (e) {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          mouse = null;
+          tank.classList.remove("live");
+          playZone(z);
+        });
+      })(zones[i]);
+    }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        seen = entries[0].isIntersecting;
+        if (!seen && on) hide();
+      }, { threshold: 0 }).observe(tank);
+    }
+    doc.className += " wc-demo";
+  }
+
   try {
     start();
+    try { startDemo(); } catch (err2) { if (window.console) console.error(err2); }
   } catch (err) {
     // If anything fails, fall back to the still picture and give the real cursor back.
-    doc.className = doc.className.replace(/\bwc(-ready|-mouse)?\b/g, "");
+    doc.className = doc.className.replace(/\bwc(-ready|-mouse|-demo)?\b/g, "");
     if (window.console) console.error(err);
   }
   window.addEventListener("error", function () {
