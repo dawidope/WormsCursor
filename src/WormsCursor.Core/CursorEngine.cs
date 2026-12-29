@@ -261,12 +261,13 @@ public sealed class CursorEngine : IDisposable
             }
 
             // The help cursor: the arrow plus a "?" that hangs off the tail on the same
-            // pendulum (ringCX/ringCY) but tilts with the string instead of spinning.
+            // pendulum (ringCX/ringCY) but tilts with the string instead of spinning. The "?"
+            // already fills that spot, so the waiting-agent logo stays off this cursor (one thing
+            // on the tail at a time) and is back as soon as the pointer leaves help.
             IntPtr Help()
             {
                 double deg = double.IsNaN(dispDeg) ? 0.0 : dispDeg;
                 var bmp = ProgressRenderer.ComposeHelp(_settings, _arrowBase!, deg, ringCX, ringCY, helpAngleDeg, fgBuf);
-                CharmsTail(bmp); // has the arrow → hangs off the tail like the "?"
                 return MakeCursor(bmp, l.HotX, l.HotY);
             }
 

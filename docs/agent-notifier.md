@@ -140,7 +140,8 @@ Engine integration (`CursorEngine`):
 - **two anchors, by cursor kind** (same world-space spring, different pivot):
   - `CharmsTail` — the **arrow & hand rotate** to follow movement, so their logo hangs off the
     *tail* (`ringCX/ringCY`, `swingDeg = helpAngleDeg - 180`) exactly like the "?". Used by the
-    arrow live-render path, the hand, the help cursor, and the app-starting (with-arrow) spinner.
+    arrow live-render path, the hand, and the app-starting (with-arrow) spinner. The help cursor
+    carries no logo: its "?" already hangs at that exact spot, and the two would cover each other.
   - `CharmsBelow` — the cursors that **don't rotate** (I-beam, crosshair, resize, move, unavailable,
     the no-arrow wait spinner) hang the logo straight *below the hotspot* on a second hotspot-anchored
     pendulum (`belowCX/belowCY`, `belowDrop ≈ 0.42·sz`), so it never appears to orbit them — it just
