@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#3FA39B">
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
-<link rel="preload" href="assets/fonts/ubuntu-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>
 // Marks the page before first paint, so the live scene does not flash its static version.
@@ -31,9 +31,9 @@
 
 <style>
 @font-face {
-  font-family: "Ubuntu Sans";
-  src: url(assets/fonts/ubuntu-sans-latin.woff2) format("woff2");
-  font-weight: 100 800;
+  font-family: "Grandstander";
+  src: url(assets/fonts/grandstander-latin.woff2) format("woff2");
+  font-weight: 400 900;
   font-display: swap;
 }
 
@@ -49,7 +49,7 @@
   --skin: #F7C59F;
   --crab: #D97757;
   --ink: #141414;
-  --sans: "Ubuntu Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  --sans: "Grandstander", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, Menlo, "DejaVu Sans Mono", monospace;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -86,8 +86,8 @@ code { font-family: var(--mono); font-size: 0.92em; }
 .intro h1 {
   font-size: clamp(2.5rem, 13.2vw, 4.25rem);
   line-height: 1;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 900;
+  letter-spacing: -0.01em;
 }
 .intro .lede { margin-top: 0.6rem; font-size: 1.0625rem; line-height: 1.4; font-weight: 500; max-width: 27em; }
 .intro .actions {
@@ -278,65 +278,177 @@ code { font-family: var(--mono); font-size: 0.92em; }
        (min-width: 1000px) and (max-height: 674px) and (min-aspect-ratio: 5/4) {
   .wc-ready .intro p.try.only-mouse, .intro span.try { display: none; }
   .intro .note.only-touch { max-width: 16em; margin-top: -0.4em; line-height: 1.3; }
+  .intro .actions { gap: 0.3rem 0.8em; }
+  .intro .more { gap: 0 0.8em; }\n  .intro .more a { font-size: 0.86em; }
+  .intro .button { padding-left: 1em; padding-right: 1em; }
 }
 @media (pointer: coarse) and (min-width: 1000px) and (min-aspect-ratio: 5/4) {
   .intro .version { margin-top: 0; }
 }
 
-/* ---------- the rest of the page ---------- */
-main { padding: 0 1.25rem; }
-.section { max-width: 44rem; margin: 0 auto; padding: 3.25rem 0 0.5rem; }
-.section h2 {
-  font-size: 1.75rem;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  margin-bottom: 1.5rem;
+/* ---------- below the waterline: the sea, the seabed, the burrows, the bedrock ---------- */
+.deep { color: var(--paper); }
+.deep a:focus-visible, footer a:focus-visible { outline-color: var(--sun); }
+.deep .button:focus-visible { outline-color: var(--paper); }
+.col { position: relative; max-width: 43rem; margin: 0 auto; }
+.deep h2 {
+  font-size: clamp(1.9rem, 1.35rem + 2.6vw, 2.75rem);
+  line-height: 1.08;
+  font-weight: 800;
+  text-shadow: 3px 3px 0 var(--ink);
 }
-.feature { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0 1.1rem; margin-bottom: 2rem; }
-.feature svg { width: 3.5rem; height: 3.5rem; display: block; }
-.feature h3 { font-size: 1.1875rem; line-height: 1.3; margin-bottom: 0.3rem; }
+.deep code { font-weight: 700; overflow-wrap: anywhere; }
+
+.water {
+  position: relative;
+  padding: 3.25rem 1.25rem 5.5rem;
+  background: linear-gradient(#1F6E7A, #185A69);
+  overflow: hidden;
+}
+.bubbles { position: absolute; top: -0.4rem; right: 0; width: 4.5rem; overflow: visible; }
+.feature { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0 1.5rem; margin-top: 2.75rem; }
+.feature > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.feature h3 { font-size: 1.375rem; line-height: 1.2; font-weight: 800; margin-bottom: 0.4rem; }
 .feature p + p { margin-top: 0.6rem; }
-.sheet {
-  margin: 0.25rem 0 2.25rem;
-  padding: 0.75rem;
+.feature a { font-weight: 700; }
+/* The crab swings once when it scrolls into view, then hangs still. */
+.dangle { transform-box: view-box; transform-origin: 51px 46px; }
+.swing .dangle { animation: swing 2.6s ease-out 1; }
+@keyframes swing {
+  0% { transform: rotate(34deg); }
+  18% { transform: rotate(-24deg); }
+  36% { transform: rotate(16deg); }
+  54% { transform: rotate(-10deg); }
+  72% { transform: rotate(5deg); }
+  88% { transform: rotate(-2deg); }
+  100% { transform: rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) { .swing .dangle { animation: none; } }
+
+/* The cursor sheet is one more window, sunk a little crooked. */
+.sunk {
+  margin: 2rem 0 0.5rem;
   background: #2A2A2C;
-  border: 3px solid var(--ink);
+  border: 4px solid var(--ink);
   border-radius: 14px;
-  box-shadow: 6px 7px 0 var(--ink);
+  box-shadow: 8px 9px 0 var(--ink);
+  overflow: hidden;
+  transform: rotate(-1.2deg);
 }
-.sheet img { display: block; width: 100%; }
-.facts { padding: 0; list-style: none; }
-.facts li { position: relative; padding-left: 1.6rem; margin-bottom: 0.9rem; }
-.facts li::before {
-  content: "";
-  position: absolute;
-  left: 0.1rem;
-  top: 0.52em;
-  width: 0.7rem;
-  height: 0.7rem;
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  background: var(--sun);
+.sunk .bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.3rem 0.8rem;
+  background: #3FA39B;
+  border-bottom: 4px solid var(--ink);
+  color: var(--ink);
+  font: 700 0.875rem/1.5 var(--mono);
 }
-.get { padding-bottom: 3.5rem; }
-.get .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; margin-top: 0.25rem; }
-.get .version { margin-top: 0.6rem; }
-.get .note { font-size: 0.9375rem; }
+.sunk img { display: block; width: 100%; }
 
+.floor { position: relative; height: 2.75rem; margin-top: -2.75rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='44'%3E%3Cpath fill='%23A0623E' d='M0 16q30-14 60 0q30 12 60 0q30-14 60 0q30 12 60 0V44H0Z'/%3E%3Cpath fill='none' stroke='%23E9C46A' stroke-width='12' d='M0 21q30-14 60 0q30 12 60 0q30-14 60 0q30 12 60 0'/%3E%3Cpath fill='none' stroke='%23141414' stroke-width='5' d='M0 14q30-14 60 0q30 12 60 0q30-14 60 0q30 12 60 0'/%3E%3C/svg%3E") repeat-x center bottom; }
+.floor svg { position: absolute; bottom: 1.45rem; z-index: -1; overflow: visible; }
+.floor { z-index: 0; isolation: isolate; }
+.floor .weed1 { left: 7%; width: 3.4rem; }
+.floor .weed2 { right: 34%; width: 2.4rem; }
+.floor .lost { right: 9%; width: 4.6rem; bottom: 0.2rem; }
+
+.ground {
+  --hollow: #38200F;
+  --blobs: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='340'%3E%3Cpath fill='%23141414' fill-opacity='.16' d='M40 60q30-22 62-4q22 16 4 34q-34 16-62 0q-16-12-4-30zM290 40q24-16 50-2q14 14-2 26q-28 10-48-2q-10-10 0-22zM170 170q20-12 40 0q8 10-4 18q-22 6-36-4q-6-8 0-14zM330 210q34-18 70 0q18 16-6 30q-36 12-64-2q-14-14 0-28zM60 260q18-10 36 0q8 9-4 15q-18 5-32-2q-6-7 0-13zM220 290q18-10 36 0q8 9-4 15q-18 5-32-2q-6-7 0-13z'/%3E%3C/svg%3E");
+  position: relative;
+  padding: 3rem 1.25rem 5.5rem;
+  background: #A0623E var(--blobs);
+  overflow: hidden;
+}
+.ground h2 { max-width: 13em; padding-right: 4.5rem; }
+.fossil { position: absolute; top: -0.4rem; right: 0; width: 4.2rem; overflow: visible; }
+.burrows { --gap: 2.75rem; display: grid; gap: var(--gap); margin-top: 2.25rem; padding: 0; list-style: none; }
+.burrows li, .den {
+  position: relative;
+  padding: 1.05rem 1.5rem 1.15rem;
+  background: var(--hollow);
+  border: 5px solid var(--ink);
+  border-radius: 2.2rem 3rem 2.4rem 3.2rem / 2.6rem 2.2rem 3rem 2.4rem;
+  box-shadow: 0 0 0 9px #84492B;
+}
+.burrows li { width: min(100%, 34rem); }
+.burrows li:nth-child(even) { justify-self: end; border-radius: 3rem 2.3rem 3.2rem 2.2rem / 2.2rem 2.8rem 2.3rem 3rem; }
+/* Each burrow is joined to the next one by a short tunnel, and the last tunnel runs down to the den. */
+.burrows li::before, .burrows li::after, .den::before, .den::after { content: ""; position: absolute; }
+.burrows li::after, .den::after {
+  z-index: 1;
+  width: 2.9rem;
+  background: var(--hollow);
+  border: solid var(--ink);
+  border-width: 0 5px;
+}
+.burrows li::before, .den::before { width: calc(2.9rem + 18px); background: #84492B; }
+.burrows li::after { top: 100%; right: 4rem; height: calc(var(--gap) + 10px); }
+.burrows li::before { top: calc(100% + 14px); right: calc(4rem - 9px); height: calc(var(--gap) - 18px); }
+.burrows li:nth-child(even)::after { right: auto; left: 4rem; }
+.burrows li:nth-child(even)::before { right: auto; left: calc(4rem - 9px); }
+.burrows li:last-child::after { right: auto; left: 4rem; height: 16rem; }
+.burrows li:last-child::before { right: auto; left: calc(4rem - 9px); height: 16rem; }
+
+/* Finds in the earth beside the burrows, where there is room for them. */
+.find { display: none; position: absolute; top: 50%; right: calc(100% + 3rem); width: 3.6rem; margin-top: -1.9rem; overflow: visible; }
+.burrows li:nth-child(odd) .find { right: auto; left: calc(100% + 3rem); width: 4.6rem; margin-top: -1.4rem; }
+@media (min-width: 760px) { .find { display: block; } }
+.ground.lower { padding-top: 5.5rem; padding-bottom: 6.5rem; background-color: #8A5233; }
+.ground.lower > .seam, footer > .seam { position: absolute; left: 0; top: 0; width: 100%; height: 1.75rem; }
+.ground.lower > .seam { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='28'%3E%3Cpath fill='%23A0623E' d='M0 0V12q40 18 80 4q35-12 70 2q40 16 80 0q35-12 70-6V0Z'/%3E%3C/svg%3E") repeat-x; }
+.den { padding: 1.6rem 1.75rem 1.75rem; border-radius: 3rem 4rem 3.4rem 4.4rem / 3.4rem 3rem 4rem 3.2rem; }
+.den::after { bottom: 100%; left: 4rem; height: 16rem; }
+.den::before { bottom: calc(100% + 14px); left: calc(4rem - 9px); height: 16rem; }
+.den .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; margin-top: 1.1rem; }
+.den .button { box-shadow: 5px 6px 0 #000; }
+.den .version { margin-top: 0.7rem; }
+.den .note { font-size: 0.9375rem; max-width: 22em; }
+.den .digger { position: absolute; right: 1.5rem; bottom: -3px; width: 6.5rem; overflow: visible; }
+.den .only-touch { display: none; }
+@media (pointer: coarse) {
+  .den .only-mouse { display: none; }
+  .den a.only-touch { display: inline-flex; }
+}
+
+/* ---------- bedrock: the links are pebbles ---------- */
 footer {
-  background: var(--hill2);
+  position: relative;
+  padding: 3.25rem 1.25rem 2.25rem;
+  background: #3B3340;
   color: var(--paper);
-  border-top: 4px solid var(--ink);
-  padding: 1.5rem 1.25rem 2rem;
 }
-.foot { max-width: 44rem; margin: 0 auto; }
-.foot ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 0; list-style: none; }
-.foot li a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
-.foot p { margin-top: 0.6rem; font-size: 0.9375rem; }
+footer > .seam { top: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='28'%3E%3Cpath fill='%238A5233' d='M0 0V14l34-8l28 14l40-12l30 10l44-14l36 12l48-2V0Z'/%3E%3Cpath fill='none' stroke='%23141414' stroke-width='5' stroke-linejoin='round' d='M-4 15l38-9l28 14l40-12l30 10l44-14l36 12l52-2'/%3E%3C/svg%3E") repeat-x; }
+.pebbles { display: flex; flex-wrap: wrap; gap: 0.7rem 0.8rem; padding: 0; list-style: none; }
+.pebbles a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.3rem 1.05rem;
+  background: #CFC3B4;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 1.6rem 1.2rem 1.5rem 1.1rem / 1.3rem 1.6rem 1.2rem 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pebbles a:hover { background: var(--paper); }
+.pebbles li:nth-child(3n+1) a { transform: rotate(-1.5deg); }
+.pebbles li:nth-child(3n+2) a { transform: rotate(1deg); background: #B9AC9F; border-radius: 1.2rem 1.7rem 1.1rem 1.5rem / 1.6rem 1.2rem 1.6rem 1.2rem; }
+.pebbles li:nth-child(3n+2) a:hover { background: var(--paper); }
+.foot > p { margin-top: 1.2rem; font-size: 0.9375rem; }
 
-@media (max-width: 420px) {
-  .feature { grid-template-columns: 3rem 1fr; gap: 0 0.9rem; }
-  .feature svg { width: 3rem; height: 3rem; }
+@media (max-width: 560px) {
+  .feature { grid-template-columns: 1fr; }
+  .feature > svg { width: 4.75rem; margin-bottom: 0.6rem; }
+  .burrows li { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .den { padding: 1.4rem 1.3rem 5rem; }
+  .den .digger { width: 5rem; right: 1.25rem; }
+  .floor .lost { width: 3.8rem; }
+}
+@media (min-width: 561px) {
+  .den .version, .den .note { margin-right: 8rem; }
 }
 /* worms:css:start */
 .wc-worm{stroke:#141414;stroke-linejoin:round;stroke-linecap:round}
@@ -649,81 +761,114 @@ footer {
   <div class="cursor-layer" id="cursorLayer" aria-hidden="true"></div>
 </header>
 
-<main>
-  <section class="section" aria-labelledby="what">
-    <h2 id="what">What it does</h2>
-
-    <div class="feature">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="6" y="7" width="56" height="56" rx="13" fill="#141414"/>
-        <rect x="2" y="2" width="56" height="56" rx="13" fill="#EF6F6C" stroke="#141414" stroke-width="3"/>
-        <polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" transform="translate(41 19) rotate(-45) scale(1.5)" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+<main class="deep">
+  <section class="water" aria-labelledby="what">
+    <div class="col">
+      <svg class="bubbles" viewBox="0 0 72 96" aria-hidden="true" fill="none" stroke="#BFE6DD" stroke-width="3.5">
+        <circle cx="48" cy="70" r="14"/><circle cx="20" cy="42" r="8"/><circle cx="52" cy="22" r="5"/><path d="M40 66q4-6 10-6" stroke-linecap="round"/>
       </svg>
-      <div>
-        <h3>Every cursor moves</h3>
-        <p>The arrow and the link hand turn to follow the direction of your mouse. The busy ring and the help question mark hang off the arrow's tail and swing like a pendulum. The text beam sways, the resize arrows stretch like taffy, and the unavailable sign wobbles like jelly.</p>
-        <p>All 14 standard Windows cursors are themed. They animate only while they are on screen, so an idle tray uses no CPU.</p>
+      <h2 id="what">What it does</h2>
+
+      <div class="feature">
+        <svg viewBox="0 0 88 76" aria-hidden="true">
+          <path d="M8 62q10-4 16-12M22 72q10-4 16-12M4 44q8-2 13-8" fill="none" stroke="#BFE6DD" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" transform="translate(82 12) rotate(-38) scale(3.1)" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h3>Every cursor moves</h3>
+          <p>The arrow and the link hand turn to follow the direction of your mouse. The busy ring and the help question mark hang off the arrow's tail and swing like a pendulum. The text beam sways, the resize arrows stretch like taffy, and the unavailable sign wobbles like jelly.</p>
+          <p>All 14 standard Windows cursors are themed. They animate only while they are on screen, so an idle tray uses no CPU.</p>
+        </div>
       </div>
-    </div>
-    <div class="sheet">
-      <img src="assets/cursors.png" width="1008" height="294" loading="lazy" decoding="async"
-           alt="The WormsCursor set: arrow, hand, busy, app-starting, help, crosshair, text, four resize arrows, move and unavailable.">
-    </div>
-
-    <div class="feature">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="6" y="7" width="56" height="56" rx="13" fill="#141414"/>
-        <rect x="2" y="2" width="56" height="56" rx="13" fill="#16181D" stroke="#141414" stroke-width="3"/>
-        <path transform="translate(10 8) scale(1.65)" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"/>
-      </svg>
-      <div>
-        <h3>A crab when Claude Code waits for you</h3>
-        <p>When Claude Code needs your permission, finishes its turn or stops on an error, a small logo charm drops onto the cursor and swings there. It clears when you send your next prompt or the session ends. If several sessions wait at once, it shows a +N.</p>
-        <p>Turn it on in Preferences, under Agent settings. It adds a hook to <code>~/.claude/settings.json</code>, makes a backup first and keeps your own hooks.</p>
+      <div class="sunk">
+        <p class="bar" aria-hidden="true"><span>cursors</span><span>x</span></p>
+        <img src="assets/cursors.png" width="1008" height="294" loading="lazy" decoding="async"
+             alt="The WormsCursor set: arrow, hand, busy, app-starting, help, crosshair, text, four resize arrows, move and unavailable.">
       </div>
-    </div>
 
-    <div class="feature">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="6" y="7" width="56" height="56" rx="13" fill="#141414"/>
-        <rect x="2" y="2" width="56" height="56" rx="13" fill="#F4B63F" stroke="#141414" stroke-width="3"/>
-        <path d="M13 21h34M13 39h34" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="37" cy="21" r="6" fill="#FFF8EA" stroke="#141414" stroke-width="3"/>
-        <circle cx="22" cy="39" r="6" fill="#FFF8EA" stroke="#141414" stroke-width="3"/>
-      </svg>
-      <div>
-        <h3>Your own look</h3>
-        <p>Preferences has sliders for size, outline thickness and corner radius, and pickers for the fill and outline colours. Hover a tile in the preview grid to try that cursor on the real pointer, or untick it to keep the Windows default.</p>
+      <div class="feature" id="crab">
+        <svg viewBox="0 0 88 104" aria-hidden="true">
+          <g class="dangle">
+            <path d="M51 46V72" stroke="#FFF8EA" stroke-width="2.5" stroke-linecap="round"/>
+            <g transform="translate(33.6 62.5) scale(1.45)">
+              <path d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="none" stroke="#141414" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"/>
+            </g>
+          </g>
+          <polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" transform="translate(12 7) rotate(-135) scale(2.5)" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h3>A crab when Claude Code waits for you</h3>
+          <p>When Claude Code needs your permission, finishes its turn or stops on an error, a small logo charm drops onto the cursor and swings there. It clears when you send your next prompt or the session ends. If several sessions wait at once, it shows a +N.</p>
+          <p>Turn it on in Preferences, under Agent settings. It adds a hook to <code>~/.claude/settings.json</code>, makes a backup first and keeps your own hooks.</p>
+        </div>
+      </div>
+
+      <div class="feature">
+        <svg viewBox="0 0 88 92" aria-hidden="true" stroke-linejoin="round">
+          <polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" transform="translate(84 24) scale(3.3)" fill="#F4B63F" stroke="#141414" stroke-width="1.5"/>
+          <polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" transform="translate(58 62) scale(2.3)" fill="#EF6F6C" stroke="#FFF8EA" stroke-width="2.4"/>
+          <polygon points="0,0 -14,-9 -14,-3 -22,-3 -22,3 -14,3 -14,9" transform="translate(84 82) scale(1.1)" fill="#fff" stroke="#000" stroke-width="1.6"/>
+        </svg>
+        <div>
+          <h3>Your own look</h3>
+          <p>Preferences has sliders for size, outline thickness and corner radius, and pickers for the fill and outline colours. Hover a tile in the preview grid to try that cursor on the real pointer, or untick it to keep the Windows default.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="know">
-    <h2 id="know">Good to know before you install</h2>
-    <ul class="facts">
-      <li>It replaces the system cursor while it runs, so every app sees it. Your own cursors come back when you quit. If the app is ever killed and the cursor stays rotated, start it again and it clears.</li>
-      <li>The installer is not signed, so Windows may show a warning before it runs.</li>
-      <li>If your monitors use different display scales, the animated cursors can flicker on one of them. Setting both to the same scale avoids it.</li>
-      <li>Cursors that apps draw themselves, such as the grab hand in a browser, keep their Windows look.</li>
-      <li>It lives in the system tray and has no main window. Right-click the tray icon for Preferences and Exit.</li>
-    </ul>
+  <!-- the seabed: weeds, and the file that prod would not take -->
+  <div class="floor" aria-hidden="true">
+    <svg class="weed1" viewBox="40 -32 48 38"><path fill="#8FCB5E" stroke="#141414" stroke-width="3" stroke-linejoin="round" d="M60 4q-2-20-14-28q14 2 20 16q2-18 12-26q-2 16 4 38z"/></svg>
+    <svg class="weed2" viewBox="40 -32 48 38"><path fill="#6FB56A" stroke="#141414" stroke-width="3.5" stroke-linejoin="round" d="M60 4q-2-20-14-28q14 2 20 16q2-18 12-26q-2 16 4 38z"/></svg>
+    <svg class="lost" viewBox="-70 -75 140 140"><g transform="rotate(24)"><path d="M-44 -58h58l32 32v84h-90z" fill="#FFF8EA" stroke="#141414" stroke-width="6" stroke-linejoin="round"/><path d="M14 -58v32h32" fill="#E6D9BF" stroke="#141414" stroke-width="6" stroke-linejoin="round"/><text x="1" y="28" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="34" font-weight="700" text-anchor="middle" fill="#C9403D">JS</text></g></svg>
+  </div>
+
+  <section class="ground" aria-labelledby="know">
+    <div class="col">
+      <!-- a find in the topsoil: a cursor from before cursors turned -->
+      <svg class="fossil" viewBox="0 0 70 78" aria-hidden="true">
+        <g transform="rotate(14 35 39)" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M14 6v52l13-11l9 21l9-4l-9-20h17z" fill="#E9D9B8" stroke="#141414" stroke-width="4"/>
+          <path d="M14 30l9 5M27 47l-5-8M36 44l5-6" fill="none" stroke="#141414" stroke-width="2.5"/>
+        </g>
+      </svg>
+      <h2 id="know">Good to know before you install</h2>
+      <ul class="burrows">
+        <li>It replaces the system cursor while it runs, so every app sees it. Your own cursors come back when you quit. If the app is ever killed and the cursor stays rotated, start it again and it clears.</li>
+        <li>The installer is not signed, so Windows may show a warning before it runs.<svg class="find" viewBox="-30 -36 60 72" aria-hidden="true"><g transform="rotate(-16)" stroke="#141414" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-15 -26c0 17 30 35 30 52h-30c0-17 30-35 30-52z" fill="#E9D9B8"/><path d="M-21 -27h42M-21 27h42" fill="none" stroke-width="6"/></g></svg></li>
+        <li>If your monitors use different display scales, the animated cursors can flicker on one of them. Setting both to the same scale avoids it.<svg class="find" viewBox="0 0 90 60" aria-hidden="true" stroke="#141414" stroke-width="4" stroke-linejoin="round"><path d="M8 40q-4-22 18-26q24-4 28 14q4 18-18 22q-22 4-28-10z" fill="#B9AC9F"/><path d="M56 48q-2-12 10-14q14-2 16 8q2 10-10 12q-12 2-16-6z" fill="#CFC3B4"/></svg></li>
+        <li>Cursors that apps draw themselves, such as the grab hand in a browser, keep their Windows look.<svg class="find" viewBox="-76 -66 116 116" aria-hidden="true"><circle cx="-18" cy="-8" r="52" fill="#E9D9B8" stroke="#141414" stroke-width="5"/><use href="#snSpiral" stroke="#141414" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+        <li>It lives in the system tray and has no main window. Right-click the tray icon for Preferences and Exit.</li>
+      </ul>
+    </div>
   </section>
 
-  <section class="section get" aria-labelledby="get">
-    <h2 id="get">Get WormsCursor</h2>
-    <div class="actions">
-      <a class="button" href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Setup.exe">Download the installer</a>
-      <a class="text-link" href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Portable.zip">Portable zip</a>
-      <a class="text-link" href="https://github.com/dawidope/WormsCursor">Source on GitHub</a>
+  <section class="ground lower" aria-labelledby="get">
+    <div class="seam"></div>
+    <div class="col">
+      <div class="den">
+        <h2 id="get">Get WormsCursor</h2>
+        <div class="actions">
+          <a class="button only-mouse" href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Setup.exe">Download the installer</a>
+          <a class="button only-touch" href="https://github.com/dawidope/WormsCursor">View on GitHub</a>
+          <a class="text-link only-touch" href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Setup.exe">Installer</a>
+          <a class="text-link" href="https://github.com/dawidope/WormsCursor/releases/latest/download/WormsCursor-win-Portable.zip">Portable zip</a>
+          <a class="text-link only-mouse" href="https://github.com/dawidope/WormsCursor">Source on GitHub</a>
+        </div>
+        <p class="version"><span>Version <span data-version>0.9.0</span></span> <a href="https://github.com/dawidope/WormsCursor/blob/main/CHANGELOG.md">Changelog</a></p>
+        <p class="note">For Windows. It updates itself from GitHub releases.</p>
+        <svg class="digger wc-worm" viewBox="-80 -170 140 172" aria-hidden="true"><use href="#cwaniak"/></svg>
+      </div>
     </div>
-    <p class="version"><span>Version <span data-version>0.9.0</span></span> <a href="https://github.com/dawidope/WormsCursor/blob/main/CHANGELOG.md">Changelog</a></p>
-    <p class="note">For Windows. It updates itself from GitHub releases.</p>
   </section>
 </main>
 
 <footer>
-  <div class="foot">
-    <ul>
+  <div class="seam"></div>
+  <div class="foot col">
+    <ul class="pebbles">
       <li><a href="https://github.com/dawidope/WormsCursor">GitHub</a></li>
       <li><a href="https://github.com/dawidope/WormsCursor/blob/main/CHANGELOG.md">Changelog</a></li>
       <li><a href="https://github.com/dawidope/WormsCursor/blob/main/LICENSE">MIT license</a></li>
@@ -735,6 +880,17 @@ footer {
   </div>
 </footer>
 
+<script>
+// The crab on the feature drawing swings once when it comes into view.
+(function () {
+  var crab = document.getElementById("crab");
+  if (!crab || !window.IntersectionObserver) return;
+  var seen = new IntersectionObserver(function (entries) {
+    if (entries[0].isIntersecting) { crab.classList.add("swing"); seen.disconnect(); }
+  }, { threshold: 0.4 });
+  seen.observe(crab);
+})();
+</script>
 <script>
 /*
  * The page behaves like the app. The cursor physics below is the app's own

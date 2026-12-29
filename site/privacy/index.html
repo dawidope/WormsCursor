@@ -9,48 +9,92 @@
 <meta name="theme-color" content="#3FA39B">
 <link rel="icon" type="image/png" href="../assets/icon.png">
 <link rel="apple-touch-icon" href="../assets/icon.png">
-<link rel="preload" href="../assets/fonts/ubuntu-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face {
-  font-family: "Ubuntu Sans";
-  src: url(../assets/fonts/ubuntu-sans-latin.woff2) format("woff2");
-  font-weight: 100 800;
+  font-family: "Grandstander";
+  src: url(../assets/fonts/grandstander-latin.woff2) format("woff2");
+  font-weight: 400 900;
   font-display: swap;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
-  font: 400 1.0625rem/1.55 "Ubuntu Sans", "Segoe UI", system-ui, sans-serif;
+  font: 500 1.0625rem/1.55 "Grandstander", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
   color: #141414;
-  background: #FFF8EA;
+  background: #185A69;
 }
 a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.09em; }
 :focus-visible { outline: 3px solid #141414; outline-offset: 3px; border-radius: 6px; }
-code { font: 0.92em ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; }
-.in { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
-header { background: #3FA39B; border-bottom: 4px solid #141414; }
-.home { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 4.5rem; font-size: 1.375rem; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
-.home span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.7rem; background: #FFF8EA; }
-.home img { display: block; width: 84%; height: 84%; }
-main.in { padding-top: 2.25rem; padding-bottom: 3.5rem; }
-h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.6vw, 2.75rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
-h2 { margin: 2.25rem 0 0.5rem; font-size: 1.3125rem; line-height: 1.25; font-weight: 750; }
-p { margin: 0 0 1rem; }
+code { font: 700 0.9em ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; }
+.in { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+
+/* the sky above the sea, with the way back home */
+header { background: #3FA39B; }
+header :focus-visible, footer :focus-visible { outline-color: #F4B63F; }
+.home { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 4.75rem; font-size: 1.5rem; font-weight: 900; text-decoration: none; }
+.home img { display: block; width: 2.6rem; height: 2.6rem; }
+.waves { height: 1.5rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='24'%3E%3Cpath fill='%231F6E7A' stroke='%23BFE6DD' stroke-width='5' d='M-10 12q5-1 10-3q50-13 100 0q50 13 100 0q5-1 10-3V40H-10Z'/%3E%3C/svg%3E") repeat-x; }
+.sea { padding: 1.75rem 0 5rem; background: linear-gradient(#1F6E7A, #185A69); }
+
+/* the policy is a note in a window, like the ones on the home page */
+.note {
+  background: #FFF8EA;
+  border: 4px solid #141414;
+  border-radius: 14px;
+  box-shadow: 8px 9px 0 #141414;
+  overflow: hidden;
+}
+.note .bar {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  background: #F4B63F;
+  border-bottom: 4px solid #141414;
+  font: 700 0.875rem/1.5 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+.note .text { padding: 1.75rem 1.75rem 2rem; }
+h1 { margin: 0; font-size: clamp(2.1rem, 1.5rem + 2.8vw, 3rem); line-height: 1.05; font-weight: 900; }
+h2 { margin: 2.25rem 0 0.5rem; padding-top: 1.5rem; border-top: 3px solid #E6D9BF; font-size: 1.375rem; line-height: 1.25; font-weight: 800; }
+p { margin: 0 0 1rem; max-width: 38em; }
 .lede { margin-top: 0.9rem; font-size: 1.1875rem; line-height: 1.45; }
 .updated { margin: 2.5rem 0 0; font-size: 0.9375rem; }
-footer { background: #1F6A5A; color: #FFF8EA; border-top: 4px solid #141414; }
-footer :focus-visible { outline-color: #F4B63F; }
-footer .in { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0 auto; padding: 1rem 1.25rem 1.25rem; list-style: none; }
-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+@media (max-width: 480px) { .note .text { padding: 1.25rem 1.1rem 1.5rem; } .note { box-shadow: 5px 6px 0 #141414; } }
+
+/* bedrock: the links are pebbles */
+footer { position: relative; padding: 3rem 0 2.25rem; background: #3B3340; }
+footer::before { content: ""; position: absolute; left: 0; top: -1.7rem; width: 100%; height: 1.75rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='28'%3E%3Cpath fill='%23185A69' d='M0 0V14l34-8l28 14l40-12l30 10l44-14l36 12l48-2V0Z'/%3E%3Cpath fill='none' stroke='%23141414' stroke-width='5' stroke-linejoin='round' d='M-4 15l38-9l28 14l40-12l30 10l44-14l36 12l52-2'/%3E%3C/svg%3E") repeat-x; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0.7rem 0.8rem; margin: 0 auto; list-style: none; }
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.3rem 1.05rem;
+  background: #CFC3B4;
+  border: 4px solid #141414;
+  border-radius: 1.6rem 1.2rem 1.5rem 1.1rem / 1.3rem 1.6rem 1.2rem 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+  transform: rotate(-1.5deg);
+}
+footer li:nth-child(2) a { transform: rotate(1deg); background: #B9AC9F; border-radius: 1.2rem 1.7rem 1.1rem 1.5rem / 1.6rem 1.2rem 1.6rem 1.2rem; }
+footer a:hover, footer li:nth-child(2) a:hover { background: #FFF8EA; }
 </style>
 </head>
 <body>
   <header>
-    <div class="in"><a class="home" href="../"><span><img src="../assets/icon.png" alt="" width="37" height="37"></span>WormsCursor</a></div>
+    <div class="in"><a class="home" href="../"><img src="../assets/icon.png" alt="" width="42" height="42">WormsCursor</a></div>
+    <div class="waves"></div>
   </header>
 
-  <main class="in">
+  <main class="sea">
+    <div class="in">
+      <div class="note">
+        <p class="bar" aria-hidden="true"><span>privacy</span><span>x</span></p>
+        <div class="text">
       <h1>Privacy</h1>
       <p class="lede">This policy covers the WormsCursor app for Windows and its website, wormscursor.elph.dev.</p>
 
@@ -75,6 +119,9 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; font-
       <p><strong>You can object at any time</strong> to processing based on our legitimate interest. An email is enough.</p>
 
       <p class="updated">Last updated 29 December 2026.</p>
+        </div>
+      </div>
+    </div>
   </main>
 
   <footer>
