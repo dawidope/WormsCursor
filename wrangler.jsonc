@@ -1,0 +1,9 @@
+// The landing page: plain files from site/ on Cloudflare Workers, at https://wormscursor.elph.dev/
+// The first deploy creates the address and the certificate. Deployed by .github/workflows/site.yml.
+{
+  "name": "wormscursor",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": false,
+  "routes": [{ "pattern": "wormscursor.elph.dev", "custom_domain": true }],
+  "assets": { "directory": "./site" }
+}
