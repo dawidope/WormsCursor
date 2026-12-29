@@ -1,7 +1,9 @@
 name: site
 
 # Publishes site/ (plain static files, no build step) to Cloudflare: https://wormscursor.elph.dev/
-# Runs only when the site itself changes, so app commits don't redeploy it.
+# Runs when the site itself changes, so app commits don't redeploy it, and after every
+# release, so the page shows the new version. (A release made by a workflow doesn't start
+# other workflows, so this one waits for the `release` workflow instead.)
 on:
   push:
     branches: [main]
@@ -9,6 +11,9 @@ on:
       - 'site/**'
       - 'wrangler.jsonc'
       - '.github/workflows/site.yml'
+  workflow_run:
+    workflows: [release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -21,10 +26,31 @@ concurrency:
 
 jobs:
   deploy:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+
+      # The latest published release. Drafts and pre-releases don't count.
+      - name: Put the version on the page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          version="${version#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected version '$version'. Nothing was deployed."
+            exit 1
+          fi
+          if ! grep -q '<span data-version>' site/index.html; then
+            echo "::error::site/index.html has no <span data-version>. Nothing was deployed."
+            exit 1
+          fi
+          sed -i -E "s|(<span data-version>)[^<]*|\1$version|g" site/index.html
+          echo "Version on the page: $version"
 
       - uses: actions/setup-node@v5
         with:
